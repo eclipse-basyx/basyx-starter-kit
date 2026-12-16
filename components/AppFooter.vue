@@ -150,12 +150,11 @@ SPDX-License-Identifier: MIT
   <!-- Cookie Dialog -->
   <v-dialog v-model="cookieDialog" width="640px" height="auto">
     <v-card>
-      <v-card-title>
+      <v-card-title class="text-wrap text-break">
         <v-row align="center">
           <v-col>
             <span class="text-header">{{ t('consent.policy') }}</span>
           </v-col>
-          <v-spacer />
           <v-col cols="auto">
             <v-btn
               icon="mdi-close"
@@ -172,7 +171,7 @@ SPDX-License-Identifier: MIT
         <div class="text-normalText">{{ t('consent.change') }}</div>
         <v-divider class="mt-3 mb-2" />
         <v-row align="center" class="my-0">
-          <v-col>
+          <v-col cols="12" sm="6">
             <v-switch
               v-model="consent"
               hide-details
@@ -187,8 +186,10 @@ SPDX-License-Identifier: MIT
               :indeterminate="indeterminate"
             />
           </v-col>
-          <v-col>
-            <v-btn variant="tonal" @click="updateConsent()">{{ t('consent.update') }}</v-btn>
+          <v-col cols="12" sm="6">
+            <v-btn class="px-2 px-sm-4" variant="tonal" @click="updateConsent()">{{
+              t('consent.update')
+            }}</v-btn>
           </v-col>
         </v-row>
       </v-card-text>

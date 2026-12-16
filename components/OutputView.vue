@@ -48,7 +48,7 @@ SPDX-License-Identifier: MIT
       @update:model-value="active = undefined"
     >
       <v-card rounded="lg" border>
-        <v-card-title class="py-4 bg-cardHeader">
+        <v-card-title class="py-4 bg-cardHeader text-wrap">
           <v-row align="center">
             <v-col>
               <div class="text-h6">{{ treeTitle(dialogTitle) }}</div>
@@ -56,7 +56,6 @@ SPDX-License-Identifier: MIT
                 {{ treeTitle(dialogSubtitle) }}
               </div>
             </v-col>
-            <v-spacer />
             <v-col cols="auto">
               <v-btn
                 icon="mdi-close"
@@ -109,7 +108,7 @@ SPDX-License-Identifier: MIT
               >
                 <v-card border rounded="lg" class="h-100 bg-background">
                   <v-card-item class="pb-1 bg-cardHeader">
-                    <v-card-title class="text-subtitle-2 d-flex align-center ga-2">
+                    <v-card-title class="text-subtitle-2 text-wrap d-flex align-center ga-2">
                       <v-icon :icon="section.icon" size="18" />
                       {{ section.title }}
                     </v-card-title>
@@ -121,9 +120,13 @@ SPDX-License-Identifier: MIT
                         <span class="text-caption text-medium-emphasis">{{ entry.key }}</span>
                         <code class="d-block summary-code">{{ entry.value }}</code>
                       </div>
-                      <div v-else class="d-flex align-center justify-space-between ga-3 mb-2">
+                      <div
+                        v-else
+                        class="d-flex flex-column flex-sm-row flex-wrap align-start align-sm-center justify-space-between ga-1 ga-sm-3 mb-2"
+                      >
                         <span class="text-caption text-medium-emphasis">{{ entry.key }}</span>
                         <v-chip
+                          class="text-wrap h-auto py-1"
                           size="small"
                           density="comfortable"
                           :color="entry.color || 'primary'"
@@ -873,6 +876,11 @@ watch(
 </script>
 
 <style scoped>
+.v-card-title,
+.v-card-text {
+  overflow-wrap: anywhere;
+}
+
 .summary-code {
   white-space: pre-wrap;
   word-break: break-all;
