@@ -106,8 +106,10 @@ and the privacy notice on both devices. The full audit reads the page files and 
 each case three times by default. Use `RUNS=2` for two passes or `PORT` to select
 another local server. Plan for 768 navigations with the defaults.
 
-Both commands require median Performance ≥95, Accessibility and Best Practices 100,
-and SEO 100 on public pages. For private wizard steps and legal notices the script
+The full audit requires median Performance ≥95. The sample warns below 95 on mobile
+and enforces the [hosted runner budgets](docs/lighthouse.md#hosted-ci) to account
+for CPU variation. Desktop still requires 95. Both require Accessibility and Best
+Practices 100 and SEO 100 on public pages. For private wizard steps and legal notices the script
 requires the `is-crawlable` failure and rejects any other scored SEO failure. It checks
 the wizard redirect and flags analytics before consent, eager editor workers or a
 second catalog fetch during hydration.

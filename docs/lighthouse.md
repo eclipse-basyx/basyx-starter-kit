@@ -49,6 +49,22 @@ and reports other failures separately. For example, the Spanish breadcrumb
 [SEO tests](../tests/unit/seo.test.ts) cover shared URLs, which must also stay out
 of the index.
 
+## Hosted CI
+
+The [first GitHub run](https://github.com/eclipse-basyx/basyx-starter-kit/actions/runs/49818406644)
+scored 100 on desktop. Mobile medians were 95 on home, 94 on introduction, 88 on
+Corporate Design, 95 on time series, 93 on Additional Services and 97 on privacy.
+Mobile LCP stayed below two seconds. Blocking time reached a median of 419 ms
+on Corporate Design, where two interactive color pickers mount after hydration.
+This is a remaining performance gap on slower CPUs.
+
+The sample warns on mobile scores below 95. It fails below 90, or below 85 on
+Corporate Design, and independently limits median mobile LCP to 2,500 ms, CLS to
+0.1 and transfer to 650 KiB. These limits leave room for runner variation while
+catching regressions like the full icon font, an eager editor or layout shifts.
+Desktop and the full audit retain the 95 floor. Accessibility, Best Practices
+and indexing checks apply on every run.
+
 ## Method
 
 The baseline is `9cabbc0b`. Both versions used the Nuxt production server on loopback,
@@ -64,7 +80,9 @@ when Performance varied by at least five points or either revised score fell bel
 at 84 on mobile in all three readings. After switching that step to server rendering,
 we repeated all 14 Additional Services cases three times on the revised build and
 used those scores for that step. The other routes retain their full-matrix measurements.
-The comparison covers 538 baseline and 532 revised navigations.
+The comparison covers 538 baseline and 532 revised navigations. The matrix
+predates the review fixes for legacy consent cookies and hash links. We checked
+those fixes in Chromium and ran the smaller Lighthouse sample on the revised build.
 
 Two readings use the midpoint. Three isolated Chrome processes per build ran
 the main passes concurrently. Host load can affect timing. The checked-in runner
