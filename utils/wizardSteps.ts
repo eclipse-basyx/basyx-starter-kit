@@ -23,3 +23,8 @@ export const wizardSteps = [
   { title: 'nav.access', path: '/get-started/deployment/access-control' },
   { group: 'nav.download', title: 'nav.downloadBasyx', path: '/get-started/download' },
 ] as const;
+
+// Match Vue Router's case-insensitive paths and optional trailing slash.
+export function normalizeWizardPath(path: string): string {
+  return path.toLowerCase().replace(/\/$/, '');
+}

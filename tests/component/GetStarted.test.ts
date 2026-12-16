@@ -45,7 +45,7 @@ it('adapts navigation in place and keeps the same form and component tree', asyn
     await list.trigger('keydown', { key: 'Tab' });
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Close');
   }
-  route.path = '/get-started/deployment/additional-services/';
+  route.path = '/Get-Started/deployment/Additional-Services/';
   await nextTick();
   expect(wrapper.text()).toContain('Step 11 of 15');
   display.mdAndUp = true;

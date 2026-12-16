@@ -130,7 +130,7 @@ import { useRoute } from 'vue-router';
 import { useDisplay } from 'vuetify';
 import { useTranslations } from '@/i18n/language';
 import { useAppStore } from '@/stores/app';
-import { wizardSteps } from '@/utils/wizardSteps';
+import { normalizeWizardPath, wizardSteps } from '@/utils/wizardSteps';
 
 const t = useTranslations();
 
@@ -141,7 +141,7 @@ defineOptions({
 definePageMeta({
   middleware: [
     to => {
-      if (to.path.replace(/\/$/, '') === '/get-started') {
+      if (normalizeWizardPath(to.path) === '/get-started') {
         return navigateTo(
           { path: '/get-started/introduction', query: to.query, hash: to.hash },
           { replace: true }
@@ -152,6 +152,7 @@ definePageMeta({
 });
 
 const route = useRoute();
+const currentPath = computed(() => normalizeWizardPath(route.path));
 const appStore = useAppStore();
 appStore.initializeStarterDefaults();
 
@@ -162,7 +163,7 @@ const sheetTarget = ref<HTMLElement>();
 const content = ref<HTMLElement>();
 const navigation = ref<HTMLElement>();
 const stepNumber = computed(
-  () => wizardSteps.findIndex(step => step.path === route.path.replace(/\/$/, '')) + 1
+  () => wizardSteps.findIndex(step => step.path === currentPath.value) + 1
 );
 const progress = computed(() =>
   t('nav.step', String(stepNumber.value), String(wizardSteps.length))
