@@ -11,7 +11,13 @@ SPDX-License-Identifier: MIT
     </v-app>
   </NuxtLayout>
   <!-- Cookies Panel -->
-  <v-snackbar v-model="showConsentSnackbar" :timeout="-1" theme="dark">
+  <v-snackbar
+    v-model="showConsentSnackbar"
+    :timeout="-1"
+    theme="dark"
+    min-width="0"
+    :vertical="$vuetify.display.xs"
+  >
     <div>{{ t('consent.analytics') }}</div>
     <div>{{ t('consent.explanation') }}</div>
     <template #actions>

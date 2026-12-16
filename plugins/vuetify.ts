@@ -6,9 +6,9 @@
 import '@mdi/font/css/materialdesignicons.css';
 import 'vuetify/styles';
 import { createVuetify } from 'vuetify';
-import { browserLanguage, isLanguage, type Language, loadMessages } from '@/i18n/language';
+import { browserLanguage, isLanguage, type Language, messages } from '@/i18n/language';
 
-export default defineNuxtPlugin(async app => {
+export default defineNuxtPlugin(app => {
   const preference = useCookie<Language | null>('language', { maxAge: 31536000, sameSite: 'lax' });
   const detected = useState('browser-language', () =>
     browserLanguage(useRequestHeader('accept-language') || '')
@@ -16,11 +16,9 @@ export default defineNuxtPlugin(async app => {
   const language = computed(() =>
     isLanguage(preference.value) ? preference.value : detected.value
   );
-  const initial = language.value;
-  const messages = await loadMessages(initial);
   const vuetify = createVuetify({
     ssr: true,
-    locale: { locale: initial, messages: { [initial]: messages } },
+    locale: { locale: language.value, messages },
     components: {},
     display: {
       // Keep get-started in mobile mode for 1450px and below.
@@ -99,10 +97,7 @@ export default defineNuxtPlugin(async app => {
     app.hook('app:mounted', () => {
       detected.value = browserLanguage(navigator.languages.join(',') || navigator.language);
     });
-    watch(language, async next => {
-      const loaded = await loadMessages(next);
-      if (next !== language.value) return;
-      vuetify.locale.messages.value[next] = loaded;
+    watch(language, next => {
       vuetify.locale.current.value = next;
     });
   }

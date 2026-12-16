@@ -83,7 +83,7 @@ SPDX-License-Identifier: MIT
             :label="t('ui.origins')"
             :hint="t('ui.originHint')"
             persistent-hint
-            :rules="[trustedOriginsRule]"
+            :error-messages="trustedOriginsAreValid ? [] : t('ui.invalid')"
           />
           <p class="text-normalText mt-3 mb-3 text-body-2">{{ t('ui.trust') }}</p>
           <v-alert
@@ -266,10 +266,6 @@ function syncTrustedOriginsFromInfra(): void {
   trustedOriginsText.value = Array.isArray(trustedOrigins)
     ? trustedOrigins.filter(origin => typeof origin === 'string').join('\n')
     : '';
-}
-
-function trustedOriginsRule(value: string): true | string {
-  return parseTrustedOriginsText(value) !== null ? true : t('ui.invalid');
 }
 
 function applyTrustedOrigins(): void {

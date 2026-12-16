@@ -120,7 +120,7 @@ SPDX-License-Identifier: MIT
           src="@/assets/Logo_IESE_Light.svg"
           width="87.67"
           height="25"
-          :alt="t('links.htwLogo')"
+          :alt="t('links.ieseLogo')"
         />
       </a>
       <!-- HTW Logo -->

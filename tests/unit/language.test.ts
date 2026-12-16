@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { createVuetify } from 'vuetify';
-import { browserLanguage, isLanguage, languages, loadMessages } from '@/i18n/language';
+import { browserLanguage, isLanguage, languages, messages } from '@/i18n/language';
 import english from '@/i18n/locales/en.json';
 
 describe('Starter Kit languages', () => {
@@ -28,12 +28,12 @@ describe('Starter Kit languages', () => {
     }
   });
 
-  it.each(Object.keys(languages))('renders every message and placeholder in %s', async code => {
+  it.each(Object.keys(languages))('renders every message and placeholder in %s', code => {
     if (!isLanguage(code)) throw new Error(code);
-    const messages = await loadMessages(code);
-    const { locale } = createVuetify({ locale: { locale: code, messages: { [code]: messages } } });
+    const { locale } = createVuetify({ locale: { locale: code, messages } });
     for (const [section, entries] of Object.entries(english)) {
-      const translated: Record<string, string> = messages.starter[section as keyof typeof english];
+      const translated: Record<string, string> =
+        messages[code].starter[section as keyof typeof english];
       expect(Object.keys(translated).sort()).toEqual(Object.keys(entries).sort());
       for (const [name, source] of Object.entries(entries)) {
         const key = `$vuetify.starter.${section}.${name}`;

@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 -->
 
 <template>
-  <v-container class="h-100 d-flex align-center justify-center">
+  <v-container style="min-height: 100%" class="d-flex align-center justify-center">
     <div class="w-100 w-lg-80 w-xl-50 w-xxl-50 text-center">
       <div class="d-flex justify-center mb-4">
         <v-img
@@ -33,7 +33,7 @@ SPDX-License-Identifier: MIT
             <v-list-item
               prepend-icon="mdi-rocket-launch-outline"
               class="text-left py-0"
-              lines="one"
+              :lines="false"
             >
               <template #append>
                 <AAS_Logo :fill-color="isDark ? '#A3A3A3' : '#424242'" />
@@ -76,7 +76,7 @@ SPDX-License-Identifier: MIT
               class="text-left"
               :prepend-icon="link.icon"
               append-icon="mdi-open-in-new"
-              lines="one"
+              :lines="false"
             >
               <v-list-item-title class="text-wrap text-subtitle-1 text-md-h6 font-weight-medium">{{
                 link.title

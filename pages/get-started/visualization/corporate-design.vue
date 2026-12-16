@@ -42,7 +42,7 @@ SPDX-License-Identifier: MIT
               class="mt-4"
               :label="syncBranding ? 'PRIMARY_COLOR' : 'PRIMARY_LIGHT_COLOR'"
               variant="solo-filled"
-              :rules="[hexColorRule]"
+              :error-messages="lightColorError"
               :hint="t('branding.hex')"
               persistent-hint
               hide-details="auto"
@@ -66,7 +66,7 @@ SPDX-License-Identifier: MIT
               class="mt-4"
               label="PRIMARY_DARK_COLOR"
               variant="solo-filled"
-              :rules="[hexColorRule]"
+              :error-messages="darkColorError"
               :hint="t('branding.hex')"
               persistent-hint
               hide-details="auto"
@@ -200,18 +200,16 @@ const syncBranding = computed({
 
 const dockerComposeConfigObject = computed(() => appStore.getDockerComposeConfig);
 
-const hasColorValidationError = computed(() => {
-  const hasLight = lightPrimaryColor.value.trim().length > 0;
-  const hasDark = darkPrimaryColor.value.trim().length > 0;
+function colorError(value: string): string {
+  const color = value.trim();
+  return color && !HEX_COLOR_PATTERN.test(color) ? t('branding.invalid') : '';
+}
 
-  if (hasLight && !HEX_COLOR_PATTERN.test(lightPrimaryColor.value.trim())) {
-    return true;
-  }
-  if (hasDark && !HEX_COLOR_PATTERN.test(darkPrimaryColor.value.trim())) {
-    return true;
-  }
-  return false;
-});
+const lightColorError = computed(() => colorError(lightPrimaryColor.value));
+const darkColorError = computed(() => colorError(darkPrimaryColor.value));
+const hasColorValidationError = computed(() =>
+  Boolean(lightColorError.value || darkColorError.value)
+);
 
 function sanitizeHexColor(value: string | null | undefined): string {
   const normalized = (value || '').trim();
@@ -232,14 +230,6 @@ function sanitizeHexColor(value: string | null | undefined): string {
   }
   return normalized.toUpperCase();
 }
-
-const hexColorRule = (value: string): true | string => {
-  const normalized = (value || '').trim();
-  if (!normalized || HEX_COLOR_PATTERN.test(normalized)) {
-    return true;
-  }
-  return t('branding.invalid');
-};
 
 watch(
   () => appStore.getPrimaryLightColor,

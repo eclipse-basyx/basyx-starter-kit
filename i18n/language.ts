@@ -2,9 +2,15 @@
 //
 // SPDX-License-Identifier: MIT
 
-import type english from './locales/en.json';
 import { useLocale } from 'vuetify';
 import { de, en, es, fr, ja, nl, zhHans } from 'vuetify/locale';
+import german from './locales/de.json';
+import english from './locales/en.json';
+import spanish from './locales/es.json';
+import french from './locales/fr.json';
+import japanese from './locales/ja.json';
+import dutch from './locales/nl.json';
+import chinese from './locales/zh-Hans.json';
 
 export const languages = {
   en: 'English',
@@ -17,7 +23,17 @@ export const languages = {
 };
 
 export type Language = keyof typeof languages;
-const vuetifyMessages = { en, de, fr, es, 'zh-Hans': zhHans, ja, nl };
+
+// Keep language changes available offline while a wizard is open.
+export const messages = {
+  en: { ...en, starter: english },
+  de: { ...de, starter: german },
+  fr: { ...fr, starter: french },
+  es: { ...es, starter: spanish },
+  'zh-Hans': { ...zhHans, starter: chinese },
+  ja: { ...ja, starter: japanese },
+  nl: { ...nl, starter: dutch },
+} satisfies Record<Language, { starter: typeof english } & typeof en>;
 
 export function isLanguage(value: unknown): value is Language {
   return typeof value === 'string' && Object.hasOwn(languages, value);
@@ -38,13 +54,6 @@ export function browserLanguage(preferences: string): Language {
     .map(candidate => candidate.language)
     .find(isLanguage);
   return selected ?? 'en';
-}
-
-export async function loadMessages(
-  language: Language
-): Promise<typeof en & { starter: typeof english }> {
-  const { default: starter } = await import(`./locales/${language}.json`);
-  return { ...vuetifyMessages[language], starter };
 }
 
 type Messages = typeof english;
