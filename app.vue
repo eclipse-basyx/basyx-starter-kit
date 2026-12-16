@@ -14,17 +14,23 @@ SPDX-License-Identifier: MIT
   <v-snackbar
     v-model="showConsentSnackbar"
     :timeout="-1"
-    theme="dark"
+    :style="{
+      marginBottom: $vuetify.display.mdAndUp
+        ? '48px'
+        : 'calc(8px + var(--wizard-actions-height, 0px))',
+    }"
+    color="surface"
+    rounded="lg"
     min-width="0"
     :vertical="$vuetify.display.xs"
   >
     <div>{{ t('consent.analytics') }}</div>
     <div>{{ t('consent.explanation') }}</div>
     <template #actions>
-      <v-btn variant="outlined" color="grey-darken-3" class="mr-2" @click="acceptConsent(false)">{{
+      <v-btn variant="outlined" min-height="44" class="mr-2" @click="acceptConsent(false)">{{
         t('consent.decline')
       }}</v-btn>
-      <v-btn variant="elevated" color="grey-darken-3" @click="acceptConsent(true)">{{
+      <v-btn variant="flat" min-height="44" color="grey-darken-3" @click="acceptConsent(true)">{{
         t('consent.accept')
       }}</v-btn>
     </template>
