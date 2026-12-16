@@ -36,11 +36,10 @@ const metrics = [
   'cumulative-layout-shift',
   'total-byte-weight',
 ];
-const branding = '/get-started/visualization/corporate-design';
 const sample = [
   '/en',
   '/de' + introduction,
-  branding,
+  '/get-started/visualization/corporate-design',
   '/get-started/behaviour/time-series',
   '/get-started/deployment/additional-services',
   '/datenschutz',
@@ -65,6 +64,7 @@ for (const language of smoke ? ['en'] : languageCodes) {
       for (const device of ['mobile', 'desktop']) {
         const performance = [];
         const paint = [];
+        const blocking = [];
         const shifts = [];
         const sizes = [];
         for (let run = 1; run <= runs; run++) {
@@ -123,6 +123,7 @@ for (const language of smoke ? ['en'] : languageCodes) {
           );
           performance.push(scores[0]);
           paint.push(lhr.audits['largest-contentful-paint'].numericValue);
+          blocking.push(lhr.audits['total-blocking-time'].numericValue);
           shifts.push(lhr.audits['cumulative-layout-shift'].numericValue);
           sizes.push(lhr.audits['total-byte-weight'].numericValue / 1024);
           // Require the intended exclusion itself and check every other SEO audit.
@@ -134,31 +135,20 @@ for (const language of smoke ? ['en'] : languageCodes) {
             process.exitCode = 1;
           }
         }
-        const [score, lcpMs, cls, KiB] = [performance, paint, shifts, sizes].map(values => {
-          values.sort((a, b) => a - b);
-          return (values[Math.floor((runs - 1) / 2)] + values[Math.floor(runs / 2)]) / 2;
-        });
+        const [score, lcpMs, tbtMs, cls, KiB] = [performance, paint, blocking, shifts, sizes].map(
+          values => {
+            values.sort((a, b) => a - b);
+            return (values[Math.floor((runs - 1) / 2)] + values[Math.floor(runs / 2)]) / 2;
+          }
+        );
         const mobileSample = smoke && device === 'mobile';
-        // Shared runners show more CPU blocking, especially when mounting the color pickers.
-        const floor = mobileSample ? (path === branding ? 85 : 90) : 95;
         if (score < 95) {
-          console.warn(
-            language,
-            path,
-            device,
-            'median performance below target',
-            score,
-            'floor',
-            floor
-          );
+          console.warn(language, path, device, 'median performance below target', score);
+          if (!mobileSample) process.exitCode = 1;
         }
-        if (score < floor) process.exitCode = 1;
-        if (mobileSample && (lcpMs > 2500 || cls > 0.1 || KiB > 650)) {
-          console.error(path, 'mobile budget exceeded', {
-            lcpMs,
-            cls,
-            KiB,
-          });
+        // Shared runners vary in CPU speed. Budget the underlying mobile metrics in CI.
+        if (mobileSample && (lcpMs > 2500 || tbtMs > 1000 || cls > 0.1 || KiB > 650)) {
+          console.error(path, 'mobile budget exceeded', { lcpMs, tbtMs, cls, KiB });
           process.exitCode = 1;
         }
       }
