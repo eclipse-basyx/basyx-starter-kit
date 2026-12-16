@@ -13,7 +13,14 @@ import french from './locales/fr.json';
 import japanese from './locales/ja.json';
 import dutch from './locales/nl.json';
 import chinese from './locales/zh-Hans.json';
-import { introduction, isLanguage, type Language, localizedPath } from './routes';
+import {
+  basePath,
+  introduction,
+  isLanguage,
+  type Language,
+  localizedPath,
+  publicPaths,
+} from './routes';
 export { isLanguage, type Language, languages } from './routes';
 
 // Keep language changes available offline while a wizard is open.
@@ -54,15 +61,25 @@ export function useTranslations() {
   return (key: MessageKey, ...params: string[]) => t(`$vuetify.starter.${key}`, ...params);
 }
 
+// Following the active link must not discard a shared configuration.
+export function usePagePath(): (path: string) => string {
+  const { current } = useLocale();
+  const route = useRoute();
+  return path => {
+    if (basePath(route.path) === path && route.query.cfg !== undefined) return route.fullPath;
+    return publicPaths.includes(path) ? localizedPath(path, current.value) : path;
+  };
+}
+
 export function useWizardBreadcrumbs(
   title: MessageKey
 ): ComputedRef<{ title: string; to: string }[]> {
-  const { current } = useLocale();
+  const pagePath = usePagePath();
   const t = useTranslations();
   const route = useRoute();
   return computed(() => [
-    { title: t('nav.home'), to: localizedPath('/', current.value) },
-    { title: t('nav.getStarted'), to: localizedPath(introduction, current.value) },
-    { title: t(title), to: route.path },
+    { title: t('nav.home'), to: pagePath('/') },
+    { title: t('nav.getStarted'), to: pagePath(introduction) },
+    { title: t(title), to: route.fullPath },
   ]);
 }

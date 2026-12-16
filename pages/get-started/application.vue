@@ -239,12 +239,9 @@ SPDX-License-Identifier: MIT
     </v-alert>
 
     <v-card-actions class="wizard-actions px-0 mb-4">
-      <v-btn
-        variant="tonal"
-        prepend-icon="mdi-arrow-left"
-        :to="localizedPath(introduction, current)"
-        >{{ t('common.back') }}</v-btn
-      >
+      <v-btn variant="tonal" prepend-icon="mdi-arrow-left" :to="pagePath(introduction)">{{
+        t('common.back')
+      }}</v-btn>
       <v-spacer />
       <v-btn
         variant="tonal"
@@ -259,9 +256,8 @@ SPDX-License-Identifier: MIT
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useLocale } from 'vuetify';
-import { useTranslations, useWizardBreadcrumbs } from '@/i18n/language';
-import { introduction, localizedPath } from '@/i18n/routes';
+import { usePagePath, useTranslations, useWizardBreadcrumbs } from '@/i18n/language';
+import { introduction } from '@/i18n/routes';
 import { useAppStore } from '@/stores/app';
 import {
   buildExternalBaseUrl,
@@ -272,7 +268,7 @@ import {
 } from '@/utils/externalUrls';
 
 const t = useTranslations();
-const { current } = useLocale();
+const pagePath = usePagePath();
 
 defineOptions({
   name: 'Application',

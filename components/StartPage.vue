@@ -29,7 +29,7 @@ SPDX-License-Identifier: MIT
             color="surface-variant"
             rounded="lg"
             variant="outlined"
-            :to="localizedPath(introduction, current)"
+            :to="pagePath(introduction)"
             @click="resetStore()"
           >
             <v-list-item
@@ -118,9 +118,9 @@ SPDX-License-Identifier: MIT
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useDisplay, useLocale, useTheme } from 'vuetify';
-import { useTranslations } from '@/i18n/language';
-import { introduction, localizedPath } from '@/i18n/routes';
+import { useDisplay, useTheme } from 'vuetify';
+import { usePagePath, useTranslations } from '@/i18n/language';
+import { introduction } from '@/i18n/routes';
 import { useAppStore } from '@/stores/app';
 
 const t = useTranslations();
@@ -140,7 +140,7 @@ type Link = {
   location: Anchor;
 };
 
-const { current } = useLocale();
+const pagePath = usePagePath();
 const theme = useTheme();
 const appStore = useAppStore();
 const { mdAndUp } = useDisplay();
