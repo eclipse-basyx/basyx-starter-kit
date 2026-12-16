@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { watch } from 'vue';
+import { basePath, introduction } from '@/i18n/routes';
 import { useAppStore } from '@/stores/app';
 import {
   canonicalStringify,
@@ -67,21 +68,10 @@ export default defineNuxtPlugin(async () => {
         console.warn(`[config-persistence] ${decoded.error}`);
       } else if (decoded.payload) {
         appStore.applySerializableSnapshot(decoded.payload.state);
-        const nextQuery = setQueryParam(
-          window.location.search,
-          CONFIG_QUERY_KEY,
-          initialHashEncoded
-        );
-        const nextPath = canRestoreRoute(decoded.payload.route)
-          ? decoded.payload.route
-          : route.path;
-        window.history.replaceState(window.history.state, '', `${nextPath}${nextQuery}`);
-        if (nextPath !== route.path) {
-          await router.replace({
-            path: nextPath,
-            query: { ...route.query, [CONFIG_QUERY_KEY]: initialHashEncoded },
-          });
-        }
+        await router.replace({
+          path: canRestoreRoute(decoded.payload.route) ? decoded.payload.route : route.path,
+          query: { ...route.query, [CONFIG_QUERY_KEY]: initialHashEncoded },
+        });
       }
     } else if (initialQueryEncoded && window.location.hash) {
       const nextQuery = setQueryParam(
@@ -97,7 +87,7 @@ export default defineNuxtPlugin(async () => {
     }
 
     const initialPayload = {
-      route: route.path,
+      route: basePath(route.path),
       state: appStore.createSerializableSnapshot(),
     };
     lastCanonicalPayload = canonicalStringify(initialPayload);
@@ -106,15 +96,20 @@ export default defineNuxtPlugin(async () => {
 
   watch(
     () => ({
-      route: route.path,
+      route: basePath(route.path),
       state: appStore.createSerializableSnapshot(),
     }),
-    payload => {
+    (payload, previous) => {
       if (!hasBootstrapped) {
         return;
       }
 
-      if (!canRestoreRoute(payload.route)) {
+      if (
+        !canRestoreRoute(payload.route) ||
+        (payload.route === introduction && previous.route === '/')
+      ) {
+        clearTimeout(debounceHandle);
+        lastCanonicalPayload = canonicalStringify(payload);
         return;
       }
 
@@ -131,6 +126,14 @@ export default defineNuxtPlugin(async () => {
 
       debounceHandle = setTimeout(() => {
         const encoded = encodeConfigHash(payload);
+        if (payload.route === introduction) {
+          // Keep robots metadata in sync. A query-only navigation drops the language alias.
+          void router.replace({
+            path: route.path,
+            query: { ...route.query, [CONFIG_QUERY_KEY]: encoded },
+          });
+          return;
+        }
         const query = setQueryParam(
           removeQueryParam(window.location.search, CONFIG_QUERY_KEY),
           CONFIG_QUERY_KEY,

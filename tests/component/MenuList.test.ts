@@ -23,6 +23,7 @@ describe('MenuList component', () => {
     const links = wrapper.findAll('a');
     expect(links).toHaveLength(15);
     expect(wrapper.get('[aria-current="step"]').text()).toBe('1Introduction');
+    expect(links[0]!.attributes('href')).toBe('/en/get-started/introduction');
     expect(links[14]!.attributes('href')).toBe('/get-started/download');
     await links[14]!.trigger('click.prevent');
     expect(wrapper.emitted('select')).toHaveLength(1);

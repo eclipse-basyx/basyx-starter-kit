@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT
       >
       <v-list-item
         :title="t(step.title)"
-        :to="step.path"
+        :to="step.path === introduction ? localizedPath(introduction, current) : step.path"
         :aria-current="currentPath === step.path ? 'step' : undefined"
         :min-height="compact ? 46 : 36"
         @click="$emit('select')"
@@ -44,12 +44,15 @@ SPDX-License-Identifier: MIT
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useLocale } from 'vuetify';
 import { useTranslations } from '@/i18n/language';
+import { introduction, localizedPath } from '@/i18n/routes';
 import { normalizeWizardPath, wizardSteps } from '@/utils/wizardSteps';
 
 defineProps<{ compact?: boolean }>();
 defineEmits<{ select: [] }>();
 const t = useTranslations();
+const { current } = useLocale();
 const route = useRoute();
 const currentPath = computed(() => normalizeWizardPath(route.path));
 </script>

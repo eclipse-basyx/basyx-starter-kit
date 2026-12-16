@@ -239,9 +239,12 @@ SPDX-License-Identifier: MIT
     </v-alert>
 
     <v-card-actions class="wizard-actions px-0 mb-4">
-      <v-btn variant="tonal" prepend-icon="mdi-arrow-left" to="/get-started/introduction">{{
-        t('common.back')
-      }}</v-btn>
+      <v-btn
+        variant="tonal"
+        prepend-icon="mdi-arrow-left"
+        :to="localizedPath(introduction, current)"
+        >{{ t('common.back') }}</v-btn
+      >
       <v-spacer />
       <v-btn
         variant="tonal"
@@ -256,7 +259,9 @@ SPDX-License-Identifier: MIT
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useTranslations } from '@/i18n/language';
+import { useLocale } from 'vuetify';
+import { useTranslations, useWizardBreadcrumbs } from '@/i18n/language';
+import { introduction, localizedPath } from '@/i18n/routes';
 import { useAppStore } from '@/stores/app';
 import {
   buildExternalBaseUrl,
@@ -267,23 +272,15 @@ import {
 } from '@/utils/externalUrls';
 
 const t = useTranslations();
+const { current } = useLocale();
 
 defineOptions({
   name: 'Application',
 });
 
-useSeoMeta({
-  title: () => t('nav.application') + ' | Eclipse BaSyx™',
-  ogTitle: () => t('nav.application') + ' | Eclipse BaSyx™',
-});
-
 const appStore = useAppStore();
 
-const breadcrumbs = computed(() => [
-  { title: t('nav.home'), to: '/' },
-  { title: t('nav.getStarted'), to: '/get-started/introduction' },
-  { title: t('nav.application'), to: '/get-started/application' },
-]);
+const breadcrumbs = useWizardBreadcrumbs('nav.application');
 
 const registryIntegration = computed({
   get: () => appStore.getRegistryIntegration,
