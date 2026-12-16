@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT
 -->
 
 <template>
-  <v-tooltip :text="text" location="top" max-width="320">
+  <v-tooltip :text="text" :aria-label="text" location="top" max-width="320">
     <template #activator="{ props }">
       <v-icon
         v-bind="props"
