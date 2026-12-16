@@ -74,7 +74,7 @@ SPDX-License-Identifier: MIT
     </div>
 
     <div
-      v-if="mdAndUp"
+      v-if="width >= 1200"
       class="text-caption text-disabled text-footerText"
       style="position: absolute; left: 50%; transform: translateX(-50%)"
     >
@@ -208,7 +208,7 @@ defineOptions({
 });
 
 const theme = useTheme();
-const { mdAndUp } = useDisplay();
+const { mdAndUp, width } = useDisplay();
 
 const cookieDialog = ref(false);
 const currentConsent = ref(false);

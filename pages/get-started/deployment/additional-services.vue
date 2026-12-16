@@ -86,13 +86,13 @@ SPDX-License-Identifier: MIT
       </v-alert>
 
       <h2 class="text-header mb-4">{{ t('services.available') }}</h2>
-      <v-list class="bg-background border rounded-lg mb-8" lines="three">
+      <v-list class="bg-background border rounded-lg mb-8" :lines="false">
         <v-list-item
           v-for="service in filteredServices"
           :key="service.id"
           class="py-3 service-catalogue-item"
         >
-          <v-list-item-title class="text-subtitle-1 font-weight-medium">
+          <v-list-item-title class="text-wrap text-subtitle-1 font-weight-medium">
             {{ service.name }}
           </v-list-item-title>
           <v-list-item-subtitle class="text-body-2 text-medium-emphasis mt-1">
@@ -635,7 +635,15 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.service-catalogue-item :deep(.v-list-item__append) {
-  align-self: center;
+@media (max-width: 599px) {
+  .service-catalogue-item {
+    grid-template-areas: 'content' 'append';
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+
+  .service-catalogue-item :deep(.v-list-item__append) {
+    justify-self: end;
+  }
 }
 </style>
