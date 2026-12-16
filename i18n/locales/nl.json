@@ -90,6 +90,13 @@
     "automatic": "Browsertaal"
   },
   "output": {
+    "notExposed": "Niet vrijgegeven",
+    "postgresHost": "PostgreSQL-host",
+    "postgresPort": "PostgreSQL-poort",
+    "defaultValue": "Standaard",
+    "unavailable": "Niet beschikbaar",
+    "mcpUrl": "MCP-URL",
+    "bucket": "Bucket",
     "raw": "Onbewerkt configuratiefragment van het geselecteerde knooppunt.",
     "config": "Configuratie",
     "empty": "Voor dit onderdeel is nog geen samenvatting beschikbaar.",

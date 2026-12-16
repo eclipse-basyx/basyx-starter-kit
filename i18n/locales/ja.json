@@ -90,6 +90,13 @@
     "automatic": "ブラウザーの言語"
   },
   "output": {
+    "notExposed": "非公開",
+    "postgresHost": "PostgreSQL ホスト",
+    "postgresPort": "PostgreSQL ポート",
+    "defaultValue": "既定値",
+    "unavailable": "利用不可",
+    "mcpUrl": "MCP の URL",
+    "bucket": "バケット",
     "raw": "選択したノードの設定ファイルからの抜粋です。",
     "config": "設定",
     "empty": "この項目にはまだ概要がありません。",

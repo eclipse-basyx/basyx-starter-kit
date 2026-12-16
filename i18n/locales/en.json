@@ -90,6 +90,13 @@
     "automatic": "Browser language"
   },
   "output": {
+    "notExposed": "not exposed",
+    "postgresHost": "PostgreSQL host",
+    "postgresPort": "PostgreSQL port",
+    "defaultValue": "default",
+    "unavailable": "n/a",
+    "mcpUrl": "MCP URL",
+    "bucket": "Bucket",
     "raw": "Raw configuration excerpt for this selected node.",
     "config": "Config",
     "empty": "No summary is available for this item yet.",

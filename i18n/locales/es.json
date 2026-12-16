@@ -90,6 +90,13 @@
     "automatic": "Idioma del navegador"
   },
   "output": {
+    "notExposed": "Sin publicar",
+    "postgresHost": "Servidor de PostgreSQL",
+    "postgresPort": "Puerto de PostgreSQL",
+    "defaultValue": "Predeterminado",
+    "unavailable": "No disponible",
+    "mcpUrl": "URL de MCP",
+    "bucket": "Bucket",
     "raw": "Extracto de la configuración original del nodo seleccionado.",
     "config": "Configuración",
     "empty": "Este elemento aún no tiene resumen.",

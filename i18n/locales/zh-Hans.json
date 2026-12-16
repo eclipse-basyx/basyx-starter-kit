@@ -90,6 +90,13 @@
     "automatic": "跟随浏览器语言"
   },
   "output": {
+    "notExposed": "未对外开放",
+    "postgresHost": "PostgreSQL 主机",
+    "postgresPort": "PostgreSQL 端口",
+    "defaultValue": "默认值",
+    "unavailable": "不可用",
+    "mcpUrl": "MCP 地址",
+    "bucket": "存储桶",
     "raw": "所选节点的原始配置片段。",
     "config": "配置",
     "empty": "此项暂无摘要。",

@@ -434,12 +434,9 @@ function readServiceEnvironment(service?: DockerService): Record<string, string>
 }
 
 function readExternalPort(service?: DockerService): string {
-  if (!service?.ports?.length) {
-    return 'not exposed';
-  }
-  const mapping = service.ports[0];
+  const mapping = service?.ports?.[0];
   if (!mapping) {
-    return 'not exposed';
+    return t('output.notExposed');
   }
   const parts = mapping.split(':');
   return parts[0] || mapping;
@@ -468,11 +465,14 @@ function buildAasEnvironmentSummary(nodeId: string): SummaryPayload {
     title: t('output.runtime'),
     icon: 'mdi-server-outline',
     entries: [
-      { key: t('output.container'), value: service?.container_name || 'n/a' },
-      { key: t('output.image'), value: service?.image || 'n/a' },
+      { key: t('output.container'), value: service?.container_name || t('output.unavailable') },
+      { key: t('output.image'), value: service?.image || t('output.unavailable') },
       { key: t('output.port'), value: readExternalPort(service) },
-      { key: t('output.url'), value: env.GENERAL_EXTERNALURL || 'n/a' },
-      { key: t('output.preconfig'), value: env.GENERAL_AAS_PRECONFIG_PATHS || 'n/a' },
+      { key: t('output.url'), value: env.GENERAL_EXTERNALURL || t('output.unavailable') },
+      {
+        key: t('output.preconfig'),
+        value: env.GENERAL_AAS_PRECONFIG_PATHS || t('output.unavailable'),
+      },
     ],
   };
 
@@ -515,7 +515,7 @@ function buildAasEnvironmentSummary(nodeId: string): SummaryPayload {
         color: boolChip(env.REBAC_ENABLED).color,
       },
       { key: t('output.origins'), value: env.CORS_ALLOWEDORIGINS || '*' },
-      { key: t('output.methods'), value: env.CORS_ALLOWEDMETHODS || 'n/a' },
+      { key: t('output.methods'), value: env.CORS_ALLOWEDMETHODS || t('output.unavailable') },
     ],
   };
 
@@ -545,7 +545,7 @@ function buildAasEnvironmentSummary(nodeId: string): SummaryPayload {
       { key: t('output.level'), value: env.LOGGING_LEVEL || 'info' },
       { key: t('output.trace'), value: env.OTEL_TRACES_EXPORTER || 'none' },
       { key: t('output.metrics'), value: env.OTEL_METRICS_EXPORTER || 'none' },
-      { key: t('output.otlp'), value: env.OTEL_EXPORTER_OTLP_ENDPOINT || 'n/a' },
+      { key: t('output.otlp'), value: env.OTEL_EXPORTER_OTLP_ENDPOINT || t('output.unavailable') },
     ],
   };
 
@@ -606,7 +606,7 @@ function buildMcpSection(
         color: settings.writesEnabled ? 'warning' : 'success',
       },
       { key: t('output.login'), value: signInLabels.value[settings.signIn] },
-      { key: 'MCP URL', value: settings.url, code: true },
+      { key: t('output.mcpUrl'), value: settings.url, code: true },
       ...mcpClientCommands(settings.url).map(({ client, command }) => ({
         key: client,
         value: command,
@@ -631,8 +631,8 @@ function buildPostgresSummary(): SummaryPayload {
         title: t('output.settings'),
         icon: 'mdi-database-cog-outline',
         entries: [
-          { key: t('output.container'), value: service?.container_name || 'n/a' },
-          { key: t('output.image'), value: service?.image || 'n/a' },
+          { key: t('output.container'), value: service?.container_name || t('output.unavailable') },
+          { key: t('output.image'), value: service?.image || t('output.unavailable') },
           { key: t('output.database'), value: env.POSTGRES_DB || 'basyxTestDB' },
           { key: t('output.user'), value: env.POSTGRES_USER || 'admin' },
           { key: t('output.port'), value: readExternalPort(service) },
@@ -656,10 +656,10 @@ function buildBasyxConfigurationSummary(): SummaryPayload {
         title: t('output.connection'),
         icon: 'mdi-database-sync-outline',
         entries: [
-          { key: t('output.container'), value: service?.container_name || 'n/a' },
-          { key: t('output.image'), value: service?.image || 'n/a' },
-          { key: 'Postgres Host', value: env.POSTGRES_HOST || 'db' },
-          { key: 'Postgres Port', value: env.POSTGRES_PORT || '5432' },
+          { key: t('output.container'), value: service?.container_name || t('output.unavailable') },
+          { key: t('output.image'), value: service?.image || t('output.unavailable') },
+          { key: t('output.postgresHost'), value: env.POSTGRES_HOST || 'db' },
+          { key: t('output.postgresPort'), value: env.POSTGRES_PORT || '5432' },
           { key: t('output.database'), value: env.POSTGRES_DBNAME || 'basyxTestDB' },
         ],
       },
@@ -678,8 +678,8 @@ function buildUiSummary(nodeId: string): SummaryPayload {
     title: t('output.access'),
     icon: 'mdi-monitor-dashboard',
     entries: [
-      { key: t('output.container'), value: service?.container_name || 'n/a' },
-      { key: t('output.image'), value: service?.image || 'n/a' },
+      { key: t('output.container'), value: service?.container_name || t('output.unavailable') },
+      { key: t('output.image'), value: service?.image || t('output.unavailable') },
       { key: t('output.port'), value: readExternalPort(service) },
       { key: 'BASE_PATH', value: env.BASE_PATH || '/' },
       {
@@ -724,10 +724,10 @@ function buildUiSummary(nodeId: string): SummaryPayload {
     title: t('nav.branding'),
     icon: 'mdi-palette-outline',
     entries: [
-      { key: 'PRIMARY_LIGHT_COLOR', value: env.PRIMARY_LIGHT_COLOR || 'default' },
-      { key: 'PRIMARY_DARK_COLOR', value: env.PRIMARY_DARK_COLOR || 'default' },
-      { key: 'LOGO_LIGHT_PATH', value: env.LOGO_LIGHT_PATH || 'default' },
-      { key: 'LOGO_DARK_PATH', value: env.LOGO_DARK_PATH || 'default' },
+      { key: 'PRIMARY_LIGHT_COLOR', value: env.PRIMARY_LIGHT_COLOR || t('output.defaultValue') },
+      { key: 'PRIMARY_DARK_COLOR', value: env.PRIMARY_DARK_COLOR || t('output.defaultValue') },
+      { key: 'LOGO_LIGHT_PATH', value: env.LOGO_LIGHT_PATH || t('output.defaultValue') },
+      { key: 'LOGO_DARK_PATH', value: env.LOGO_DARK_PATH || t('output.defaultValue') },
       {
         key: t('output.logo'),
         value: service?.volumes?.includes('./logo:/usr/src/app/dist/Logo')
@@ -745,31 +745,35 @@ function buildUiSummary(nodeId: string): SummaryPayload {
     entries: [
       {
         key: 'AAS Discovery',
-        value: String(infraComponents.aasDiscovery?.['baseUrl'] || 'n/a'),
+        value: String(infraComponents.aasDiscovery?.['baseUrl'] || t('output.unavailable')),
       },
       {
         key: 'AAS Registry',
-        value: String(infraComponents.aasRegistry?.['baseUrl'] || 'n/a'),
+        value: String(infraComponents.aasRegistry?.['baseUrl'] || t('output.unavailable')),
       },
       {
         key: 'Submodel Registry',
-        value: String(infraComponents.submodelRegistry?.['baseUrl'] || 'n/a'),
+        value: String(infraComponents.submodelRegistry?.['baseUrl'] || t('output.unavailable')),
       },
       {
         key: 'AAS Repository',
-        value: String(infraComponents.aasRepository?.['baseUrl'] || 'n/a'),
+        value: String(infraComponents.aasRepository?.['baseUrl'] || t('output.unavailable')),
       },
       {
         key: 'Submodel Repository',
-        value: String(infraComponents.submodelRepository?.['baseUrl'] || 'n/a'),
+        value: String(infraComponents.submodelRepository?.['baseUrl'] || t('output.unavailable')),
       },
       {
         key: t('application.registry'),
-        value: String(infraComponents.aasRepository?.['hasRegistryIntegration'] ?? 'n/a'),
+        value: String(
+          infraComponents.aasRepository?.['hasRegistryIntegration'] ?? t('output.unavailable')
+        ),
       },
       {
         key: t('application.discovery'),
-        value: String(infraComponents.aasRegistry?.['hasDiscoveryIntegration'] ?? 'n/a'),
+        value: String(
+          infraComponents.aasRegistry?.['hasDiscoveryIntegration'] ?? t('output.unavailable')
+        ),
       },
     ],
   };
@@ -806,11 +810,14 @@ function buildInfluxdbSummary(): SummaryPayload {
         title: t('output.storage'),
         icon: 'mdi-database-outline',
         entries: [
-          { key: t('output.container'), value: service?.container_name || 'n/a' },
-          { key: t('output.image'), value: service?.image || 'n/a' },
+          { key: t('output.container'), value: service?.container_name || t('output.unavailable') },
+          { key: t('output.image'), value: service?.image || t('output.unavailable') },
           { key: t('output.port'), value: readExternalPort(service) },
-          { key: t('output.org'), value: env.DOCKER_INFLUXDB_INIT_ORG || 'n/a' },
-          { key: 'Bucket', value: env.DOCKER_INFLUXDB_INIT_BUCKET || 'n/a' },
+          { key: t('output.org'), value: env.DOCKER_INFLUXDB_INIT_ORG || t('output.unavailable') },
+          {
+            key: t('output.bucket'),
+            value: env.DOCKER_INFLUXDB_INIT_BUCKET || t('output.unavailable'),
+          },
         ],
       },
     ],
@@ -830,8 +837,8 @@ function buildTelegrafSummary(): SummaryPayload {
         title: t('output.collector'),
         icon: 'mdi-radar',
         entries: [
-          { key: t('output.container'), value: service?.container_name || 'n/a' },
-          { key: t('output.image'), value: service?.image || 'n/a' },
+          { key: t('output.container'), value: service?.container_name || t('output.unavailable') },
+          { key: t('output.image'), value: service?.image || t('output.unavailable') },
           {
             key: t('output.mount'),
             value: service?.volumes?.includes(
@@ -847,7 +854,9 @@ function buildTelegrafSummary(): SummaryPayload {
           },
           {
             key: t('output.depends'),
-            value: Array.isArray(service?.depends_on) ? service.depends_on.join(', ') : 'n/a',
+            value: Array.isArray(service?.depends_on)
+              ? service.depends_on.join(', ')
+              : t('output.unavailable'),
           },
         ],
       },

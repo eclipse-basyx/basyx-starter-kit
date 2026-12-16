@@ -90,6 +90,13 @@
     "automatic": "Langue du navigateur"
   },
   "output": {
+    "notExposed": "Non exposé",
+    "postgresHost": "Hôte PostgreSQL",
+    "postgresPort": "Port PostgreSQL",
+    "defaultValue": "Par défaut",
+    "unavailable": "Indisponible",
+    "mcpUrl": "URL du MCP",
+    "bucket": "Bucket",
     "raw": "Extrait brut de la configuration du nœud sélectionné.",
     "config": "Configuration",
     "empty": "Aucun résumé disponible pour cet élément.",

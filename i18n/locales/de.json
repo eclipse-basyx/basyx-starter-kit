@@ -90,6 +90,13 @@
     "automatic": "Browsersprache"
   },
   "output": {
+    "notExposed": "Nicht freigegeben",
+    "postgresHost": "PostgreSQL-Host",
+    "postgresPort": "PostgreSQL-Port",
+    "defaultValue": "Standard",
+    "unavailable": "Nicht verfügbar",
+    "mcpUrl": "MCP-URL",
+    "bucket": "Bucket",
     "raw": "Ausschnitt aus der Konfiguration des ausgewählten Eintrags.",
     "config": "Konfiguration",
     "empty": "Für diesen Eintrag ist noch keine Übersicht verfügbar.",
