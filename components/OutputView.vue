@@ -8,9 +8,9 @@ SPDX-License-Identifier: MIT
   <v-container :class="props.compact ? 'pt-4 px-2' : 'pt-12'">
     <div>
       <v-list nav slim density="compact" :lines="false" class="bg-background pb-0">
-        <v-list-subheader class="text-high-emphasis font-weight-black text-uppercase"
-          >Components</v-list-subheader
-        >
+        <v-list-subheader class="text-high-emphasis font-weight-black text-uppercase">{{
+          t('nav.components')
+        }}</v-list-subheader>
       </v-list>
       <v-treeview
         v-model:activated="active"
@@ -32,11 +32,11 @@ SPDX-License-Identifier: MIT
           <v-icon :size="item.type ? 'small' : undefined">{{ getTreeIcon(item) }}</v-icon>
         </template>
         <template #title="{ item }">
-          <v-list-item-title v-if="!item.type" class="text-header">
-            {{ item.title }}
+          <v-list-item-title v-if="!item.type" class="text-header text-wrap">
+            {{ treeTitle(item.title) }}
           </v-list-item-title>
-          <v-list-item-title v-else class="text-subheader">
-            {{ item.title }}
+          <v-list-item-title v-else class="text-subheader text-wrap">
+            {{ treeTitle(item.title) }}
           </v-list-item-title>
         </template>
       </v-treeview>
@@ -51,13 +51,16 @@ SPDX-License-Identifier: MIT
         <v-card-title class="py-4 bg-cardHeader">
           <v-row align="center">
             <v-col>
-              <div class="text-h6">{{ dialogTitle }}</div>
-              <div class="text-caption text-medium-emphasis mt-1">{{ dialogSubtitle }}</div>
+              <div class="text-h6">{{ treeTitle(dialogTitle) }}</div>
+              <div class="text-caption text-medium-emphasis mt-1">
+                {{ treeTitle(dialogSubtitle) }}
+              </div>
             </v-col>
             <v-spacer />
             <v-col cols="auto">
               <v-btn
                 icon="mdi-close"
+                :aria-label="t('common.close')"
                 variant="plain"
                 @click="
                   outputDialog = false;
@@ -71,14 +74,14 @@ SPDX-License-Identifier: MIT
         <v-card-text :style="{ height: dialogContentHeight, overflowY: 'auto' }" class="px-4 py-5">
           <template v-if="selectedItem?.type === 'config'">
             <v-alert variant="tonal" color="primary" density="comfortable" class="mb-4">
-              Raw configuration excerpt for this selected node.
+              {{ t('output.raw') }}
             </v-alert>
             <v-textarea
               v-if="selectedRawConfig?.value"
               style="font-family: monospace"
               spellcheck="false"
               variant="outlined"
-              :label="selectedRawConfig.name || 'Config'"
+              :label="selectedRawConfig.name || t('output.config')"
               :model-value="selectedRawConfig.value"
               readonly
               bg-color="background"
@@ -94,7 +97,7 @@ SPDX-License-Identifier: MIT
               class="mb-5"
               :icon="summaryPayload?.icon || 'mdi-information-outline'"
             >
-              {{ summaryPayload?.description || 'No summary is available for this item yet.' }}
+              {{ summaryPayload?.description || t('output.empty') }}
             </v-alert>
 
             <v-row density="compact">
@@ -143,8 +146,11 @@ SPDX-License-Identifier: MIT
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useTranslations } from '@/i18n/language';
 import { useAppStore } from '@/stores/app';
 import { mcpClientCommands, type McpSignIn, readMcpSettings } from '@/utils/mcp';
+
+const t = useTranslations();
 
 interface TreeItem {
   id: string;
@@ -207,8 +213,30 @@ const topLevelParent = ref<TreeItem | undefined>(undefined);
 
 const basyxConfig = computed(() => appStore.getBasyxConfig);
 
+const treeTitles = computed<Record<string, string>>(() => ({
+  'Runtime & Endpoints': t('output.endpoints'),
+  'History & Audit': t('output.history'),
+  'Logging & OpenTelemetry': t('output.logging'),
+  Integrations: t('output.integrations'),
+  Security: t('output.protection'),
+  'MCP Endpoint': t('runtime.mcp'),
+  'Database Settings': t('output.settings'),
+  'Connection Settings': t('output.connection'),
+  'Runtime & Access': t('output.access'),
+  'Behavior Settings': t('output.behavior'),
+  'Corporate Design': t('nav.branding'),
+  'Backend Connections': t('output.backend'),
+  'Infrastructure Config': t('output.infrastructure'),
+  'Additional Services': t('nav.services'),
+  'Runtime & Storage': t('output.storage'),
+  'Collector Setup': t('output.collector'),
+}));
+function treeTitle(title: string): string {
+  return Object.hasOwn(treeTitles.value, title) ? treeTitles.value[title]! : title;
+}
+
 const dialogTitle = computed(
-  () => selectedItem.value?.title || topLevelParent.value?.title || 'Output'
+  () => selectedItem.value?.title || topLevelParent.value?.title || t('output.title')
 );
 const dialogSubtitle = computed(() => topLevelParent.value?.title || '');
 const dialogContentHeight = computed(() => (props.compact ? '70vh' : '600px'));
@@ -369,7 +397,7 @@ function boolChip(value: string | undefined): SummaryEntry {
   const enabled = value === 'true';
   return {
     key: '',
-    value: enabled ? 'Enabled' : 'Disabled',
+    value: enabled ? t('output.enabled') : t('output.disabled'),
     color: enabled ? 'success' : 'error',
   };
 }
@@ -434,34 +462,34 @@ function buildAasEnvironmentSummary(nodeId: string): SummaryPayload {
 
   const runtimeSection: SummarySection = {
     id: 'aas-env-runtime',
-    title: 'Runtime',
+    title: t('output.runtime'),
     icon: 'mdi-server-outline',
     entries: [
-      { key: 'Container', value: service?.container_name || 'n/a' },
-      { key: 'Image', value: service?.image || 'n/a' },
-      { key: 'External Port', value: readExternalPort(service) },
-      { key: 'External URL', value: env.GENERAL_EXTERNALURL || 'n/a' },
-      { key: 'Preconfiguration', value: env.GENERAL_AAS_PRECONFIG_PATHS || 'n/a' },
+      { key: t('output.container'), value: service?.container_name || 'n/a' },
+      { key: t('output.image'), value: service?.image || 'n/a' },
+      { key: t('output.port'), value: readExternalPort(service) },
+      { key: t('output.url'), value: env.GENERAL_EXTERNALURL || 'n/a' },
+      { key: t('output.preconfig'), value: env.GENERAL_AAS_PRECONFIG_PATHS || 'n/a' },
     ],
   };
 
   const integrationSection: SummarySection = {
     id: 'aas-env-integrations',
-    title: 'Integrations',
+    title: t('output.integrations'),
     icon: 'mdi-link-variant',
     entries: [
       {
-        key: 'AAS Registry Integration',
+        key: t('output.registry'),
         value: boolChip(env.GENERAL_AASREGISTRYINTEGRATION).value,
         color: boolChip(env.GENERAL_AASREGISTRYINTEGRATION).color,
       },
       {
-        key: 'Submodel Registry Integration',
+        key: t('output.submodel'),
         value: boolChip(env.GENERAL_SUBMODELREGISTRYINTEGRATION).value,
         color: boolChip(env.GENERAL_SUBMODELREGISTRYINTEGRATION).color,
       },
       {
-        key: 'Discovery Integration',
+        key: t('application.discovery'),
         value: boolChip(env.GENERAL_DISCOVERYINTEGRATION).value,
         color: boolChip(env.GENERAL_DISCOVERYINTEGRATION).color,
       },
@@ -470,7 +498,7 @@ function buildAasEnvironmentSummary(nodeId: string): SummaryPayload {
 
   const securitySection: SummarySection = {
     id: 'aas-env-security',
-    title: 'Security & CORS',
+    title: t('output.security'),
     icon: 'mdi-shield-lock-outline',
     entries: [
       {
@@ -483,22 +511,22 @@ function buildAasEnvironmentSummary(nodeId: string): SummaryPayload {
         value: boolChip(env.REBAC_ENABLED).value,
         color: boolChip(env.REBAC_ENABLED).color,
       },
-      { key: 'CORS Origins', value: env.CORS_ALLOWEDORIGINS || '*' },
-      { key: 'CORS Methods', value: env.CORS_ALLOWEDMETHODS || 'n/a' },
+      { key: t('output.origins'), value: env.CORS_ALLOWEDORIGINS || '*' },
+      { key: t('output.methods'), value: env.CORS_ALLOWEDMETHODS || 'n/a' },
     ],
   };
 
   const historySection: SummarySection = {
     id: 'aas-env-history',
-    title: 'History & Audit',
+    title: t('output.history'),
     icon: 'mdi-history',
     entries: [
-      { key: 'Mode', value: env.BASYX_HISTORY_MODE || 'off' },
-      { key: 'Snapshots', value: env.BASYX_HISTORY_FULL_SNAPSHOT_INTERVAL || '1' },
-      { key: 'Immutability', value: env.BASYX_HISTORY_IMMUTABILITY || 'none' },
-      { key: 'Audit identity', value: env.BASYX_AUDIT_IDENTITY_MODE || 'none' },
+      { key: t('output.mode'), value: env.BASYX_HISTORY_MODE || 'off' },
+      { key: t('output.snapshots'), value: env.BASYX_HISTORY_FULL_SNAPSHOT_INTERVAL || '1' },
+      { key: t('output.immutable'), value: env.BASYX_HISTORY_IMMUTABILITY || 'none' },
+      { key: t('output.identity'), value: env.BASYX_AUDIT_IDENTITY_MODE || 'none' },
       {
-        key: 'WORM evidence',
+        key: t('output.evidence'),
         value: boolChip(env.BASYX_HISTORY_EVIDENCE_ENABLED).value,
         color: boolChip(env.BASYX_HISTORY_EVIDENCE_ENABLED).color,
       },
@@ -507,14 +535,14 @@ function buildAasEnvironmentSummary(nodeId: string): SummaryPayload {
 
   const observabilitySection: SummarySection = {
     id: 'aas-env-observability',
-    title: 'Logging & OpenTelemetry',
+    title: t('output.logging'),
     icon: 'mdi-chart-timeline-variant-shimmer',
     entries: [
-      { key: 'Log format', value: env.LOGGING_FORMAT || 'text' },
-      { key: 'Log level', value: env.LOGGING_LEVEL || 'info' },
-      { key: 'Trace exporter', value: env.OTEL_TRACES_EXPORTER || 'none' },
-      { key: 'Metrics exporter', value: env.OTEL_METRICS_EXPORTER || 'none' },
-      { key: 'OTLP endpoint', value: env.OTEL_EXPORTER_OTLP_ENDPOINT || 'n/a' },
+      { key: t('output.format'), value: env.LOGGING_FORMAT || 'text' },
+      { key: t('output.level'), value: env.LOGGING_LEVEL || 'info' },
+      { key: t('output.trace'), value: env.OTEL_TRACES_EXPORTER || 'none' },
+      { key: t('output.metrics'), value: env.OTEL_METRICS_EXPORTER || 'none' },
+      { key: t('output.otlp'), value: env.OTEL_EXPORTER_OTLP_ENDPOINT || 'n/a' },
     ],
   };
 
@@ -544,17 +572,16 @@ function buildAasEnvironmentSummary(nodeId: string): SummaryPayload {
 
   return {
     icon: 'mdi-server-outline',
-    description:
-      'Quick operational overview of the AAS Environment including integration and security status.',
+    description: t('output.aas'),
     sections,
   };
 }
 
-const MCP_SIGN_IN_LABELS: Record<McpSignIn, string> = {
-  none: 'None (access control off)',
-  'local-keycloak': 'Local Keycloak (HTTPS)',
-  external: 'External identity provider',
-};
+const signInLabels = computed<Record<McpSignIn, string>>(() => ({
+  none: t('output.none'),
+  'local-keycloak': t('output.local'),
+  external: t('output.provider'),
+}));
 
 function buildMcpSection(
   env: Record<string, string>,
@@ -563,7 +590,7 @@ function buildMcpSection(
   const settings = readMcpSettings(env, services);
   const entries: SummaryEntry[] = [
     {
-      key: 'MCP endpoint (experimental)',
+      key: t('output.mcp'),
       value: boolChip(env.MCP_ENABLED).value,
       color: boolChip(env.MCP_ENABLED).color,
     },
@@ -571,11 +598,11 @@ function buildMcpSection(
   if (settings.enabled) {
     entries.push(
       {
-        key: 'Write tools',
+        key: t('output.tools'),
         value: boolChip(env.MCP_WRITESENABLED).value,
         color: settings.writesEnabled ? 'warning' : 'success',
       },
-      { key: 'Sign-in', value: MCP_SIGN_IN_LABELS[settings.signIn] },
+      { key: t('output.login'), value: signInLabels.value[settings.signIn] },
       { key: 'MCP URL', value: settings.url, code: true },
       ...mcpClientCommands(settings.url).map(({ client, command }) => ({
         key: client,
@@ -584,7 +611,7 @@ function buildMcpSection(
       }))
     );
   }
-  return { id: 'aas-env-mcp', title: 'MCP Endpoint', icon: 'mdi-robot-outline', entries };
+  return { id: 'aas-env-mcp', title: t('runtime.mcp'), icon: 'mdi-robot-outline', entries };
 }
 
 function buildPostgresSummary(): SummaryPayload {
@@ -594,18 +621,18 @@ function buildPostgresSummary(): SummaryPayload {
 
   return {
     icon: 'mdi-database',
-    description: 'PostgreSQL baseline for all BaSyx Go persistence in this starter.',
+    description: t('output.postgres'),
     sections: [
       {
         id: 'postgres-runtime',
-        title: 'Database Settings',
+        title: t('output.settings'),
         icon: 'mdi-database-cog-outline',
         entries: [
-          { key: 'Container', value: service?.container_name || 'n/a' },
-          { key: 'Image', value: service?.image || 'n/a' },
-          { key: 'Database', value: env.POSTGRES_DB || 'basyxTestDB' },
-          { key: 'User', value: env.POSTGRES_USER || 'admin' },
-          { key: 'External Port', value: readExternalPort(service) },
+          { key: t('output.container'), value: service?.container_name || 'n/a' },
+          { key: t('output.image'), value: service?.image || 'n/a' },
+          { key: t('output.database'), value: env.POSTGRES_DB || 'basyxTestDB' },
+          { key: t('output.user'), value: env.POSTGRES_USER || 'admin' },
+          { key: t('output.port'), value: readExternalPort(service) },
         ],
       },
     ],
@@ -619,18 +646,18 @@ function buildBasyxConfigurationSummary(): SummaryPayload {
 
   return {
     icon: 'mdi-tune-variant',
-    description: 'Connection settings used by the BaSyx Configuration Service.',
+    description: t('output.service'),
     sections: [
       {
         id: 'basyx-config-service',
-        title: 'Connection Settings',
+        title: t('output.connection'),
         icon: 'mdi-database-sync-outline',
         entries: [
-          { key: 'Container', value: service?.container_name || 'n/a' },
-          { key: 'Image', value: service?.image || 'n/a' },
+          { key: t('output.container'), value: service?.container_name || 'n/a' },
+          { key: t('output.image'), value: service?.image || 'n/a' },
           { key: 'Postgres Host', value: env.POSTGRES_HOST || 'db' },
           { key: 'Postgres Port', value: env.POSTGRES_PORT || '5432' },
-          { key: 'Database', value: env.POSTGRES_DBNAME || 'basyxTestDB' },
+          { key: t('output.database'), value: env.POSTGRES_DBNAME || 'basyxTestDB' },
         ],
       },
     ],
@@ -645,12 +672,12 @@ function buildUiSummary(nodeId: string): SummaryPayload {
 
   const summarySection: SummarySection = {
     id: 'aas-ui-runtime',
-    title: 'Runtime & Access',
+    title: t('output.access'),
     icon: 'mdi-monitor-dashboard',
     entries: [
-      { key: 'Container', value: service?.container_name || 'n/a' },
-      { key: 'Image', value: service?.image || 'n/a' },
-      { key: 'External Port', value: readExternalPort(service) },
+      { key: t('output.container'), value: service?.container_name || 'n/a' },
+      { key: t('output.image'), value: service?.image || 'n/a' },
+      { key: t('output.port'), value: readExternalPort(service) },
       { key: 'BASE_PATH', value: env.BASE_PATH || '/' },
       {
         key: 'ENDPOINT_CONFIG_AVAILABLE',
@@ -662,7 +689,7 @@ function buildUiSummary(nodeId: string): SummaryPayload {
 
   const behaviorSection: SummarySection = {
     id: 'aas-ui-behavior',
-    title: 'Behavior',
+    title: t('nav.behaviour'),
     icon: 'mdi-cog-outline',
     entries: [
       {
@@ -691,7 +718,7 @@ function buildUiSummary(nodeId: string): SummaryPayload {
 
   const brandingSection: SummarySection = {
     id: 'aas-ui-branding',
-    title: 'Corporate Design',
+    title: t('nav.branding'),
     icon: 'mdi-palette-outline',
     entries: [
       { key: 'PRIMARY_LIGHT_COLOR', value: env.PRIMARY_LIGHT_COLOR || 'default' },
@@ -699,10 +726,10 @@ function buildUiSummary(nodeId: string): SummaryPayload {
       { key: 'LOGO_LIGHT_PATH', value: env.LOGO_LIGHT_PATH || 'default' },
       { key: 'LOGO_DARK_PATH', value: env.LOGO_DARK_PATH || 'default' },
       {
-        key: 'Custom Logo Volume',
+        key: t('output.logo'),
         value: service?.volumes?.includes('./logo:/usr/src/app/dist/Logo')
-          ? 'Mounted'
-          : 'Not mounted',
+          ? t('output.mounted')
+          : t('output.unmounted'),
         color: service?.volumes?.includes('./logo:/usr/src/app/dist/Logo') ? 'success' : 'default',
       },
     ],
@@ -710,7 +737,7 @@ function buildUiSummary(nodeId: string): SummaryPayload {
 
   const infraSection: SummarySection = {
     id: 'aas-ui-infra',
-    title: 'Infrastructure (basyx-infra.yml)',
+    title: t('output.infra'),
     icon: 'mdi-lan-connect',
     entries: [
       {
@@ -734,11 +761,11 @@ function buildUiSummary(nodeId: string): SummaryPayload {
         value: String(infraComponents.submodelRepository?.['baseUrl'] || 'n/a'),
       },
       {
-        key: 'Registry Integration',
+        key: t('application.registry'),
         value: String(infraComponents.aasRepository?.['hasRegistryIntegration'] ?? 'n/a'),
       },
       {
-        key: 'Discovery Integration',
+        key: t('application.discovery'),
         value: String(infraComponents.aasRegistry?.['hasDiscoveryIntegration'] ?? 'n/a'),
       },
     ],
@@ -757,8 +784,7 @@ function buildUiSummary(nodeId: string): SummaryPayload {
 
   return {
     icon: 'mdi-monitor-dashboard',
-    description:
-      'Consolidated AAS Web UI overview with runtime, behavior, branding, and infrastructure links.',
+    description: t('output.ui'),
     sections,
   };
 }
@@ -770,17 +796,17 @@ function buildInfluxdbSummary(): SummaryPayload {
 
   return {
     icon: 'mdi-chart-line',
-    description: 'InfluxDB settings used for optional time-series storage.',
+    description: t('output.influx'),
     sections: [
       {
         id: 'influxdb-summary',
-        title: 'Runtime & Storage',
+        title: t('output.storage'),
         icon: 'mdi-database-outline',
         entries: [
-          { key: 'Container', value: service?.container_name || 'n/a' },
-          { key: 'Image', value: service?.image || 'n/a' },
-          { key: 'External Port', value: readExternalPort(service) },
-          { key: 'Organization', value: env.DOCKER_INFLUXDB_INIT_ORG || 'n/a' },
+          { key: t('output.container'), value: service?.container_name || 'n/a' },
+          { key: t('output.image'), value: service?.image || 'n/a' },
+          { key: t('output.port'), value: readExternalPort(service) },
+          { key: t('output.org'), value: env.DOCKER_INFLUXDB_INIT_ORG || 'n/a' },
           { key: 'Bucket', value: env.DOCKER_INFLUXDB_INIT_BUCKET || 'n/a' },
         ],
       },
@@ -794,22 +820,22 @@ function buildTelegrafSummary(): SummaryPayload {
 
   return {
     icon: 'mdi-pulse',
-    description: 'Telegraf collector setup for optional time-series ingestion.',
+    description: t('output.telegraf'),
     sections: [
       {
         id: 'telegraf-summary',
-        title: 'Collector Setup',
+        title: t('output.collector'),
         icon: 'mdi-radar',
         entries: [
-          { key: 'Container', value: service?.container_name || 'n/a' },
-          { key: 'Image', value: service?.image || 'n/a' },
+          { key: t('output.container'), value: service?.container_name || 'n/a' },
+          { key: t('output.image'), value: service?.image || 'n/a' },
           {
-            key: 'Config Mount',
+            key: t('output.mount'),
             value: service?.volumes?.includes(
               './telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro'
             )
-              ? 'Configured'
-              : 'Missing',
+              ? t('output.configured')
+              : t('output.missing'),
             color: service?.volumes?.includes(
               './telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro'
             )
@@ -817,7 +843,7 @@ function buildTelegrafSummary(): SummaryPayload {
               : 'warning',
           },
           {
-            key: 'Depends On',
+            key: t('output.depends'),
             value: Array.isArray(service?.depends_on) ? service.depends_on.join(', ') : 'n/a',
           },
         ],

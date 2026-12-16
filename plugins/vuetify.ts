@@ -6,10 +6,21 @@
 import '@mdi/font/css/materialdesignicons.css';
 import 'vuetify/styles';
 import { createVuetify } from 'vuetify';
+import { browserLanguage, isLanguage, type Language, loadMessages } from '@/i18n/language';
 
-export default defineNuxtPlugin(app => {
+export default defineNuxtPlugin(async app => {
+  const preference = useCookie<Language | null>('language', { maxAge: 31536000, sameSite: 'lax' });
+  const detected = useState('browser-language', () =>
+    browserLanguage(useRequestHeader('accept-language') || '')
+  );
+  const language = computed(() =>
+    isLanguage(preference.value) ? preference.value : detected.value
+  );
+  const initial = language.value;
+  const messages = await loadMessages(initial);
   const vuetify = createVuetify({
     ssr: true,
+    locale: { locale: initial, messages: { [initial]: messages } },
     components: {},
     display: {
       // Keep get-started in mobile mode for 1450px and below.
@@ -83,4 +94,17 @@ export default defineNuxtPlugin(app => {
     },
   });
   app.vueApp.use(vuetify);
+
+  if (import.meta.client) {
+    app.hook('app:mounted', () => {
+      detected.value = browserLanguage(navigator.languages.join(',') || navigator.language);
+    });
+    watch(language, async next => {
+      const loaded = await loadMessages(next);
+      if (next !== language.value) return;
+      vuetify.locale.messages.value[next] = loaded;
+      vuetify.locale.current.value = next;
+    });
+  }
+  return { provide: { language: preference } };
 });
