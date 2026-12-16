@@ -123,6 +123,11 @@ useSeoMeta({
   margin-left: 0;
 }
 
+.get-started-page-content :deep(.v-breadcrumbs) {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
 .get-started-desktop-nav,
 .get-started-desktop-divider,
 .get-started-desktop-output {
