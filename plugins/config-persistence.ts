@@ -12,8 +12,6 @@ import {
   encodeConfigHash,
   readConfigHashFromUrl,
   readConfigQueryValue,
-  removeQueryParam,
-  setQueryParam,
   shouldWarnForLength,
 } from '@/utils/configPersistence';
 
@@ -49,7 +47,7 @@ export default defineNuxtPlugin(async () => {
     }
   }
 
-  if (!import.meta.client) {
+  if (import.meta.server) {
     return;
   }
 
@@ -74,16 +72,7 @@ export default defineNuxtPlugin(async () => {
         });
       }
     } else if (initialQueryEncoded && window.location.hash) {
-      const nextQuery = setQueryParam(
-        window.location.search,
-        CONFIG_QUERY_KEY,
-        initialQueryEncoded
-      );
-      window.history.replaceState(
-        window.history.state,
-        '',
-        `${window.location.pathname}${nextQuery}`
-      );
+      await router.replace({ path: route.path, query: route.query });
     }
 
     const initialPayload = {
@@ -125,28 +114,20 @@ export default defineNuxtPlugin(async () => {
       }
 
       debounceHandle = setTimeout(() => {
-        const encoded = encodeConfigHash(payload);
-        if (payload.route === introduction) {
-          // Keep robots metadata in sync. A query-only navigation drops the language alias.
-          void router.replace({
-            path: route.path,
-            query: { ...route.query, [CONFIG_QUERY_KEY]: encoded },
-          });
-          return;
-        }
-        const query = setQueryParam(
-          removeQueryParam(window.location.search, CONFIG_QUERY_KEY),
-          CONFIG_QUERY_KEY,
-          encoded
-        );
-        const nextUrl = `${window.location.pathname}${query}`;
-        if (import.meta.dev && shouldWarnForLength(nextUrl) && !hasWarnedForLongUrl) {
+        // Update the active link along with the address bar. A query-only navigation drops aliases.
+        const target = {
+          path: route.path,
+          query: { ...route.query, [CONFIG_QUERY_KEY]: encodeConfigHash(payload) },
+        };
+        if (
+          import.meta.dev &&
+          !hasWarnedForLongUrl &&
+          shouldWarnForLength(router.resolve(target).href)
+        ) {
           hasWarnedForLongUrl = true;
           console.warn('[config-persistence] Share URL is long and may not work in all contexts.');
         }
-
-        // Use history.replaceState to avoid router navigation loops during debounced URL sync.
-        window.history.replaceState(window.history.state, '', nextUrl);
+        void router.replace(target);
       }, 250);
     },
     { deep: true, flush: 'post' }
