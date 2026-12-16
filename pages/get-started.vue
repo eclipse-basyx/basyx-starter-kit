@@ -49,7 +49,7 @@ SPDX-License-Identifier: MIT
                 @click="showSteps = false"
               />
             </div>
-            <v-card-text class="pa-0">
+            <v-card-text class="pa-0" @keydown.tab.stop.prevent="focusSheetClose">
               <MenuList compact @select="showSteps = false" />
             </v-card-text>
           </v-card>
@@ -88,7 +88,9 @@ SPDX-License-Identifier: MIT
                 @click="showComponents = false"
               />
             </div>
-            <v-card-text class="pa-0"><div ref="sheetTarget"></div></v-card-text>
+            <v-card-text class="pa-0" @keydown.tab.stop.prevent="focusSheetClose"
+              ><div ref="sheetTarget"></div
+            ></v-card-text>
           </v-card>
         </v-bottom-sheet>
       </div>
@@ -165,6 +167,13 @@ const stepNumber = computed(
 const progress = computed(() =>
   t('nav.step', String(stepNumber.value), String(wizardSteps.length))
 );
+
+// Vuetify removes the list from the tab order while a row has focus.
+// Close is the only other tab stop in either sheet.
+function focusSheetClose(event: KeyboardEvent): void {
+  const panel = event.currentTarget as HTMLElement;
+  panel.previousElementSibling?.querySelector('button')?.focus();
+}
 
 function revealStep(): void {
   document.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'center' });
@@ -347,8 +356,11 @@ useSeoMeta({
   background: #0074a6;
   color: white !important;
 }
+:global(html:has(.wizard)) {
+  scroll-padding-block: 78px 64px;
+}
 :global(html:has(.wizard-compact)) {
   --wizard-actions-height: calc(max(64px, 2.5rem + 18px) + env(safe-area-inset-bottom));
-  scroll-padding-block: 112px var(--wizard-actions-height);
+  scroll-padding-block: 132px calc(var(--wizard-actions-height) + 24px);
 }
 </style>

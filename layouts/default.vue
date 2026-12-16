@@ -9,6 +9,7 @@ SPDX-License-Identifier: MIT
     <AppBar />
 
     <v-main>
+      <slot name="consent" />
       <NuxtPage />
     </v-main>
 

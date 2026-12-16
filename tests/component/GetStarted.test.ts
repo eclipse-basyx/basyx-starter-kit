@@ -20,6 +20,7 @@ it('adapts navigation in place and keeps the same form and component tree', asyn
   vi.stubGlobal('definePageMeta', vi.fn());
   const slot = { template: '<div><slot /></div>' };
   const wrapper = mount(GetStarted, {
+    attachTo: document.body,
     global: {
       stubs: {
         'v-container': slot,
@@ -39,6 +40,11 @@ it('adapts navigation in place and keeps the same form and component tree', asyn
   const tree = wrapper.get('.tree').element;
   await wrapper.get('input').setValue('example.org');
   expect(wrapper.text()).toContain('Step 2 of 15');
+  for (const list of [wrapper.get('nav'), wrapper.get('.tree')]) {
+    (document.activeElement as HTMLElement)?.blur();
+    await list.trigger('keydown', { key: 'Tab' });
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Close');
+  }
   route.path = '/get-started/deployment/additional-services/';
   await nextTick();
   expect(wrapper.text()).toContain('Step 11 of 15');
