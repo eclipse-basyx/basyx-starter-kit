@@ -193,10 +193,20 @@ function revealSidebarStep(): void {
   }
 }
 
-watch(navigation, (sidebar, _, onCleanup) => {
-  if (!sidebar) return;
-  const observer = new ResizeObserver(revealSidebarStep);
-  observer.observe(sidebar);
+watch([navigation, output], ([steps, components], _, onCleanup) => {
+  const observer = new ResizeObserver(entries => {
+    // Keyboard users may be exploring a different row from the current step.
+    const focused = document.activeElement;
+    for (const { target } of entries) {
+      if (focused && target.contains(focused)) {
+        focused.scrollIntoView({ block: 'nearest' });
+      } else if (target === steps) {
+        revealSidebarStep();
+      }
+    }
+  });
+  if (steps) observer.observe(steps);
+  if (components) observer.observe(components);
   onCleanup(() => observer.disconnect());
 });
 watch(stepNumber, revealSidebarStep, { flush: 'post' });
