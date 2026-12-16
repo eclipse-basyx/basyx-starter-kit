@@ -110,7 +110,7 @@ SPDX-License-Identifier: MIT
       <NuxtPage class="w-100" />
     </div>
 
-    <aside v-show="lgAndUp" class="wizard-sidebar wizard-output position-sticky">
+    <aside v-show="lgAndUp" ref="output" class="wizard-sidebar wizard-output position-sticky">
       <ClientOnly>
         <!-- Move the existing tree so an open summary survives a resize. -->
         <Teleport v-if="sheetTarget" :to="sheetTarget" :disabled="lgAndUp">
@@ -162,6 +162,7 @@ const showComponents = ref(false);
 const sheetTarget = ref<HTMLElement>();
 const content = ref<HTMLElement>();
 const navigation = ref<HTMLElement>();
+const output = ref<HTMLElement>();
 const stepNumber = computed(
   () => wizardSteps.findIndex(step => step.path === currentPath.value) + 1
 );
@@ -218,13 +219,15 @@ watch(lgAndUp, async wide => {
   const active = document.activeElement;
   const restore =
     active?.id === 'components-button' ||
-    active?.closest('.wizard-output') ||
+    output.value?.contains(active) ||
     (showComponents.value && active?.closest('.v-bottom-sheet'));
   showComponents.value = false;
   if (!restore) return;
   await nextTick();
+  // Reveal the first row without scrolling the form.
+  if (wide && output.value) output.value.scrollTop = 0;
   const target = wide
-    ? document.querySelector<HTMLElement>('.wizard-output [role="treeitem"]')
+    ? output.value?.querySelector<HTMLElement>('[role="treeitem"]')
     : document.getElementById('components-button');
   target?.focus({ preventScroll: true });
 });

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { vi } from 'vitest';
 import { nextTick, reactive, toRefs } from 'vue';
 import GetStarted from '@/pages/get-started.vue';
@@ -32,12 +32,12 @@ it('adapts navigation in place and keeps the same form and component tree', asyn
         MenuList: { template: '<nav />' },
         NuxtPage: { template: '<input />' },
         ClientOnly: slot,
-        OutputView: { template: '<div class="tree" />' },
+        OutputView: { template: '<div class="tree" role="treeitem" tabindex="-1" />' },
       },
     },
   });
   await nextTick();
-  const tree = wrapper.get('.tree').element;
+  const tree = wrapper.get<HTMLElement>('.tree').element;
   await wrapper.get('input').setValue('example.org');
   expect(wrapper.text()).toContain('Step 2 of 15');
   for (const list of [wrapper.get('nav'), wrapper.get('.tree')]) {
@@ -56,6 +56,16 @@ it('adapts navigation in place and keeps the same form and component tree', asyn
   await nextTick();
   expect(wrapper.find('#components-button').exists()).toBe(false);
   expect(wrapper.get('aside .tree').element).toBe(tree);
+  const output = wrapper.get('aside').element;
+  output.scrollTop = 488;
+  tree.focus();
+  display.lgAndUp = false;
+  await flushPromises();
+  expect(document.activeElement).toBe(wrapper.get('#components-button').element);
+  display.lgAndUp = true;
+  await flushPromises();
+  expect(document.activeElement).toBe(tree);
+  expect(output.scrollTop).toBe(0);
   display.lgAndUp = display.mdAndUp = false;
   await nextTick();
   expect(wrapper.get('.wizard-nav .tree').element).toBe(tree);
