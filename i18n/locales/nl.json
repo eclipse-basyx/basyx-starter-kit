@@ -589,7 +589,7 @@
     "aasHint": ", een basis voor gestandaardiseerde digitale tweelingen. Deze weerspiegelen de eigenschappen en het gedrag van echte assets. Een uniforme interface vereenvoudigt het beheer en de integratie in digitale ecosystemen.",
     "components": "Kant-en-klare componenten",
     "componentsHint": "De componenten van Eclipse BaSyx versnellen de invoering en integratie van digitale tweelingen in Industrie 4.0. U kunt ze downloaden van",
-    "customise": "en aanpassen aan uw behoeften.",
+    "customise": " en aanpassen aan uw behoeften.",
     "portable": "Dankzij containers zijn ze eenvoudig inzetbaar in uiteenlopende omgevingen, van lokale ontwikkeling tot de cloud.",
     "prerequisites": "Vereisten",
     "required": "Docker vereist",

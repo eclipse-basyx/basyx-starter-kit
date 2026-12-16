@@ -589,7 +589,7 @@
     "aasHint": ". Sie ermöglicht standardisierte digitale Zwillinge, die Eigenschaften und Verhalten realer Objekte abbilden. Eine einheitliche Schnittstelle vereinfacht ihre Verwaltung und die Einbindung in digitale Ökosysteme.",
     "components": "Einsatzbereite Komponenten",
     "componentsHint": "Mit den fertigen Komponenten von Eclipse BaSyx können Sie digitale Zwillinge schnell bereitstellen und in digitale Ökosysteme integrieren. Sie finden die Komponenten auf",
-    "customise": "und können sie an Ihre Anforderungen anpassen.",
+    "customise": " und können sie an Ihre Anforderungen anpassen.",
     "portable": "Dank der Container lassen sich die Komponenten in unterschiedlichen Umgebungen einsetzen, von der lokalen Entwicklung bis zur Cloud.",
     "prerequisites": "Voraussetzungen",
     "required": "Docker erforderlich",
