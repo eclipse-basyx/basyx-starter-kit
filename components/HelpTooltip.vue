@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT
         variant="text"
         :aria-label="t('contact.help')"
         @mousedown.stop
-        @keydown.stop
+        @keydown="$event.key !== 'Escape' && $event.stopPropagation()"
         @click.stop
       />
     </template>
