@@ -49,7 +49,12 @@ SPDX-License-Identifier: MIT
                 @click="showSteps = false"
               />
             </div>
-            <v-card-text class="pa-0" @keydown.tab.stop.prevent="focusSheetClose">
+            <v-card-text
+              ref="stepsBody"
+              tabindex="-1"
+              class="pa-0"
+              @keydown.tab.stop.prevent="focusSheetClose"
+            >
               <MenuList compact @select="showSteps = false" />
             </v-card-text>
           </v-card>
@@ -88,9 +93,14 @@ SPDX-License-Identifier: MIT
                 @click="showComponents = false"
               />
             </div>
-            <v-card-text class="pa-0" @keydown.tab.stop.prevent="focusSheetClose"
-              ><div ref="sheetTarget"></div
-            ></v-card-text>
+            <v-card-text
+              ref="componentsBody"
+              tabindex="-1"
+              class="pa-0"
+              @keydown.tab.stop.prevent="focusSheetClose"
+            >
+              <div ref="sheetTarget"></div>
+            </v-card-text>
           </v-card>
         </v-bottom-sheet>
       </div>
@@ -125,7 +135,7 @@ SPDX-License-Identifier: MIT
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { type ComponentPublicInstance, computed, nextTick, ref, watch, watchPostEffect } from 'vue';
 import { useRoute } from 'vue-router';
 import { useDisplay } from 'vuetify';
 import { useTranslations } from '@/i18n/language';
@@ -159,6 +169,8 @@ appStore.initializeStarterDefaults();
 const { mdAndUp, lgAndUp } = useDisplay();
 const showSteps = ref(false);
 const showComponents = ref(false);
+const stepsBody = ref<ComponentPublicInstance>();
+const componentsBody = ref<ComponentPublicInstance>();
 const sheetTarget = ref<HTMLElement>();
 const content = ref<HTMLElement>();
 const navigation = ref<HTMLElement>();
@@ -193,20 +205,26 @@ function revealSidebarStep(): void {
   }
 }
 
-watch([navigation, output], ([steps, components], _, onCleanup) => {
+watchPostEffect(onCleanup => {
   const observer = new ResizeObserver(entries => {
     // Keyboard users may be exploring a different row from the current step.
     const focused = document.activeElement;
     for (const { target } of entries) {
       if (focused && target.contains(focused)) {
         focused.scrollIntoView({ block: 'nearest' });
-      } else if (target === steps) {
+      } else if (target === navigation.value) {
         revealSidebarStep();
       }
     }
   });
-  if (steps) observer.observe(steps);
-  if (components) observer.observe(components);
+  for (const panel of [
+    navigation.value,
+    output.value,
+    stepsBody.value?.$el,
+    componentsBody.value?.$el,
+  ]) {
+    if (panel) observer.observe(panel);
+  }
   onCleanup(() => observer.disconnect());
 });
 watch(stepNumber, revealSidebarStep, { flush: 'post' });

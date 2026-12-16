@@ -41,6 +41,8 @@ it('adapts navigation in place and keeps the same form and component tree', asyn
   await wrapper.get('input').setValue('example.org');
   expect(wrapper.text()).toContain('Step 2 of 15');
   for (const list of [wrapper.get('nav'), wrapper.get('.tree')]) {
+    // Firefox otherwise puts the scrolling panel ahead of the list in the tab order.
+    expect(list.element.parentElement?.closest('[tabindex="-1"]')).toBeTruthy();
     (document.activeElement as HTMLElement)?.blur();
     await list.trigger('keydown', { key: 'Tab' });
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Close');

@@ -51,6 +51,7 @@ SPDX-License-Identifier: MIT
       width="1000"
       scrollable
       @update:model-value="active = undefined"
+      @after-leave="revealDialogActivator"
     >
       <v-card>
         <v-card-title class="d-flex align-center ga-2 py-2 px-3 px-sm-4 bg-cardHeader text-wrap">
@@ -309,6 +310,13 @@ const summaryPayload = computed(() => {
       return undefined;
   }
 });
+
+// The tree may have resized while Vuetify kept focus inside the summary.
+function revealDialogActivator(): void {
+  if (dialogActivator.value === document.activeElement) {
+    dialogActivator.value?.scrollIntoView({ block: 'nearest' });
+  }
+}
 
 function openOutputDialog(id: string): void {
   const result = findItem(items.value, id);
