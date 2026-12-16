@@ -74,7 +74,7 @@ SPDX-License-Identifier: MIT
           />
         </v-card-title>
         <v-divider />
-        <v-card-text class="pa-3 pa-sm-4">
+        <v-card-text class="pa-3 pa-sm-4" tabindex="0">
           <template v-if="selectedItem?.type === 'config'">
             <v-alert
               variant="tonal"

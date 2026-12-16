@@ -263,7 +263,6 @@ useSeoMeta({
   flex: 0 0 clamp(224px, 17vw, 260px);
   max-height: calc(100dvh - var(--v-layout-top) - var(--v-layout-bottom));
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 .wizard-output {
   flex-basis: clamp(292px, 23vw, 360px);
