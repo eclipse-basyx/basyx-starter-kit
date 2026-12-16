@@ -277,7 +277,7 @@ import { catalogue } from '@/i18n/locales/en.json';
 import { type ThirdPartyServiceSelection, useAppStore } from '@/stores/app';
 import { type ClientArchitecture, detectClientArchitecture } from '@/utils/clientArchitecture';
 import { findComposePortConflicts } from '@/utils/composePorts';
-import { isSensitiveKey } from '@/utils/configPersistence';
+import { isSensitiveKey, readConfigHashFromUrl } from '@/utils/configPersistence';
 import {
   buildThirdPartyServiceCompose,
   defaultThirdPartyValues,
@@ -602,6 +602,8 @@ watch(
 
 onMounted(async () => {
   try {
+    // Legacy links restore after hydration, even when the catalog is already available.
+    if (readConfigHashFromUrl(window.location.hash)) await useNuxtApp().$configReady;
     const [catalog, detected] = await Promise.all([catalogRequest, detectClientArchitecture()]);
     if (catalog.error.value) throw catalog.error.value;
     detectedArchitecture.value = detected;

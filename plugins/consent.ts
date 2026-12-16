@@ -3,10 +3,14 @@
 // SPDX-License-Identifier: MIT
 
 export default defineNuxtPlugin(app => {
-  const consent = useCookie<'granted' | 'denied'>('consent', { maxAge: 31536000, path: '/' });
+  // Legacy path-scoped consent cookies can shadow a newer site-wide refusal.
+  const consent = useCookie<'granted' | 'denied'>('starter-consent', {
+    maxAge: 31536000,
+    path: '/',
+  });
   const { initialize, gtag } = useGtag();
 
-  if (import.meta.client) {
+  if (!import.meta.server) {
     watch(
       consent,
       value => {
