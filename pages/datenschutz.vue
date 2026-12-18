@@ -63,12 +63,12 @@ SPDX-License-Identifier: MIT
     <p>
       Anbieter ist die IONOS SE, Elgendorfer Str. 57, 56410 Montabaur (nachfolgend IONOS). Wenn Sie
       unsere Website besuchen, erfasst IONOS verschiedene Logfiles inklusive Ihrer IP-Adressen.
-      Details entnehmen Sie der Datenschutzerkl&auml;rung von IONOS:
+      Details entnehmen Sie der
       <a
         href="https://www.ionos.de/terms-gtc/terms-privacy"
         target="_blank"
         rel="noopener noreferrer"
-        >https://www.ionos.de/terms-gtc/terms-privacy</a
+        >Datenschutzerkl&auml;rung von IONOS</a
       >.
     </p>
     <p>
@@ -323,9 +323,7 @@ SPDX-License-Identifier: MIT
     </p>
     <p>
       Quelle:
-      <a href="https://www.e-recht24.de" target="_blank" rel="noopener noreferrer"
-        >https://www.e-recht24.de</a
-      >
+      <a href="https://www.e-recht24.de" target="_blank" rel="noopener noreferrer">eRecht24</a>
     </p>
   </v-container>
 </template>
