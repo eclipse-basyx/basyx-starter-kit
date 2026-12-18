@@ -52,7 +52,7 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-vue": "^10.13.0",
     "happy-dom": "^21.0.4",
-    "lighthouse": "13.8.0",
+    "lighthouse": "13.9.0",
     "pinia": "^4.1.0",
     "pnpm": "12.29.0",
     "prettier": "^3.10.3",
