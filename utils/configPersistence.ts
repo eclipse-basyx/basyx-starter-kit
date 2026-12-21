@@ -45,7 +45,7 @@ function redactEnvEntry(entry: string): string | undefined {
   return entry;
 }
 
-function stripSensitive(value: unknown): unknown {
+export function stripSensitive(value: unknown): unknown {
   if (
     typeof File !== 'undefined' &&
     (value instanceof File ||

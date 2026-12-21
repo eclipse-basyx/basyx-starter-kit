@@ -63,9 +63,11 @@ services:
     configuration:
       - key: accessValue
         label: Access value
-        type: password
+        type: text
         environment: ACCESS_VALUE
 `)[0]!;
+    // The parser rejects this combination, so set the type afterwards.
+    producer.configuration[0]!.type = 'password';
     for (const reference of [
       'producer.config.accessValue',
       'producer-container.config.ACCESS_VALUE',

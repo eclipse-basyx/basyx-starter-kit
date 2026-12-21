@@ -97,3 +97,70 @@ describe('generated third-party secrets', () => {
     expect(() => initializeThirdPartyValues(suite())).toThrow();
   });
 });
+
+describe('password fields in shared links', () => {
+  const parse = (key: string, compose: string, environment?: string): ThirdPartyService =>
+    parseThirdPartyServiceCatalog(`version: 1
+services:
+  - id: app
+    name: App
+    description: App
+    compose:
+      app:
+        image: example/app:1
+        ${compose}
+    configuration:
+      - { key: user, label: User, type: text }
+      - { key: ${key}, label: Admin login, type: password${environment ? `, environment: ${environment}` : ''} }
+`)[0]!;
+
+  it.each([
+    ['an insensitive key', 'adminLogin', 'restart: always', undefined],
+    ['an insensitive environment name', 'adminPassword', 'restart: always', 'ADMIN_LOGIN'],
+    [
+      'an insensitive environment template',
+      'adminPassword',
+      "environment: { ADMIN_LOGIN: '{{ config.adminPassword }}' }",
+      undefined,
+    ],
+    [
+      'an insensitive environment list entry',
+      'adminPassword',
+      "environment: ['ADMIN_LOGIN={{ config.adminPassword }}']",
+      undefined,
+    ],
+    ['a command', 'adminPassword', "command: 'run {{ config.adminPassword }}'", undefined],
+    [
+      'a list entry that is only redacted for passwords without an equals sign',
+      'adminPassword',
+      "command: ['run {{ config.adminPassword }} --token=x']",
+      undefined,
+    ],
+    [
+      'a list entry whose name depends on another setting',
+      'adminPassword',
+      "environment: ['{{ config.user }}_PASSWORD={{ config.adminPassword }}']",
+      undefined,
+    ],
+  ])('rejects %s', (_case, key, compose, environment) => {
+    expect(() => parse(key, compose, environment)).toThrow(/exposed in share links/);
+  });
+
+  it.each([
+    ['environment: { APP_TOKEN: "{{ config.adminPassword }}" }', 'ADMIN_PASSWORD'],
+    ["environment: ['APP_TOKEN={{ config.adminPassword }}']", 'ADMIN_PASSWORD'],
+  ])('accepts sensitive names and keeps the value out of the link: %s', (compose, environment) => {
+    const service = parse('adminPassword', compose, environment);
+    const values = { user: 'a=b', adminPassword: 'pa=ss-value' };
+    const store = useAppStore();
+    store.initializeStarterDefaults();
+    store.setThirdPartyServices(
+      [{ id: service.id, values }],
+      buildThirdPartyServiceCompose(service, values),
+      ['app']
+    );
+    const state = store.createSerializableSnapshot();
+    expect(JSON.stringify(state)).toContain('ss-value');
+    expect(JSON.stringify(buildPersistedPayload({ route: '/', state }))).not.toContain('ss-value');
+  });
+});
