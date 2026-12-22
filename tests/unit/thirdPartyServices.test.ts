@@ -202,7 +202,7 @@ services:
       { db: { image: 'postgres:18', ...(ports && { ports }) } }
     );
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(/'db'.*does not publish a port/);
+    expect(errors[0]).toMatch(/'db'.*has no 'host:container' port entry/);
   });
 
   it('resolves service metadata and another service configuration value', () => {

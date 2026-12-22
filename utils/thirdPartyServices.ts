@@ -162,17 +162,20 @@ function parseField(value: unknown, serviceId: string): ThirdPartyServiceField {
 
 /** Share links are redacted by key name, so every place a password ends up in needs a matching name. */
 function assertPasswordsAreRedacted(service: ThirdPartyService): void {
-  // The leading '=' covers values that shift where redaction splits a KEY=value list entry.
-  const probe = '=redaction-probe';
+  const probe = 'redaction-probe';
   service.configuration
     .filter(field => field.type === 'password')
     .forEach(field => {
-      const values = {
-        ...Object.fromEntries(service.configuration.map(({ key }) => [key, '='])),
-        [field.key]: probe,
-      };
-      const compose = buildThirdPartyServiceCompose(service, values);
-      if (JSON.stringify(stripSensitive({ values, compose })).includes(probe))
+      // List entries are redacted by the text before the first '=', which a value may contain or not.
+      const exposed = ['=', 'x'].some(filler => {
+        const values = {
+          ...Object.fromEntries(service.configuration.map(({ key }) => [key, filler])),
+          [field.key]: filler + probe,
+        };
+        const compose = buildThirdPartyServiceCompose(service, values);
+        return JSON.stringify(stripSensitive({ values, compose })).includes(probe);
+      });
+      if (exposed)
         throw new Error(
           `Password field '${field.key}' for ${service.id} would be exposed in share links. Its key and every environment variable or setting that uses it need a sensitive name, for example one containing 'password', 'secret' or 'token'.`
         );
@@ -622,7 +625,7 @@ export function resolveThirdPartyServiceReferences(
         const port = readPort(target, parts[2] === 'port' ? -1 : -2);
         if (!port)
           errors.add(
-            `Service '${targetId}' referenced by '${source}' does not publish a port for '{{ ${reference} }}'.`
+            `Service '${targetId}' referenced by '${source}' has no 'host:container' port entry for '{{ ${reference} }}'.`
           );
         return port;
       }

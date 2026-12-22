@@ -137,6 +137,18 @@ services:
       undefined,
     ],
     [
+      'a list entry that is only redacted for passwords with an equals sign',
+      'adminPassword',
+      "command: ['CMD-SHELL', 'ping --password {{ config.adminPassword }}']",
+      undefined,
+    ],
+    [
+      'a list entry whose name stops matching once another setting is filled in',
+      'adminPassword',
+      "environment: ['APP_PASS{{ config.user }}={{ config.adminPassword }}']",
+      undefined,
+    ],
+    [
       'a list entry whose name depends on another setting',
       'adminPassword',
       "environment: ['{{ config.user }}_PASSWORD={{ config.adminPassword }}']",
