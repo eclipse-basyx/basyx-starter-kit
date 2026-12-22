@@ -271,8 +271,8 @@ importers:
         specifier: ^21.0.4
         version: 21.0.4
       lighthouse:
-        specifier: 13.9.0
-        version: 13.9.0(supports-color@10.2.2)
+        specifier: 13.9.1
+        version: 13.9.1(supports-color@10.2.2)
       pinia:
         specifier: ^4.1.0
         version: 4.1.1(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))
@@ -3558,8 +3558,8 @@ packages:
   lighthouse-stack-packs@1.12.3:
     resolution: {integrity: sha512-d8IsOpE83kbANgnM+Tp8+x6HcMpX9o2ITBiUERssgzAIFdZCQzs/f4k6D0DLQTE59enml9mbAOU52Wu35exWtg==}
 
-  lighthouse@13.9.0:
-    resolution: {integrity: sha512-bMa67zk4q9L+ScKTtCtsIS4WyCkXgmN301fmzcnxajqSAQGhTXs6qvv3fEu2gfcHGqJxk6+NJsPdDxAJrYfiEA==}
+  lighthouse@13.9.1:
+    resolution: {integrity: sha512-cEGMFiVFQeiSaqTgvt1zRTyqzU8hnbo6tsxBvrCW8ZxEHkieH9EuEvWrbkU/d51aYYJNcj8SfaI67/cGeF1s0A==}
     engines: {node: '>=22.19'}
     hasBin: true
 
@@ -8651,7 +8651,7 @@ snapshots:
 
   lighthouse-stack-packs@1.12.3: {}
 
-  lighthouse@13.9.0(supports-color@10.2.2):
+  lighthouse@13.9.1(supports-color@10.2.2):
     dependencies:
       '@paulirish/trace_engine': 0.0.72
       axe-core: 4.14.1
