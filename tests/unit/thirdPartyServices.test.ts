@@ -4,6 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { localBrokerServices, localObservabilityServices } from '@/utils/localStacks';
 import {
   buildThirdPartyServiceCompose,
   defaultThirdPartyValues,
@@ -156,6 +157,52 @@ describe('third-party service catalogue', () => {
     expect(() =>
       parseThirdPartyServiceCatalog(catalog.replace('redis:', 'aas-environment:'))
     ).toThrow(/reserved/i);
+  });
+
+  it('reserves every optional core container', () => {
+    const optionalIds = [
+      'keycloak',
+      'keycloak-certificate',
+      ...(['mqtt', 'kafka', 'amqp'] as const).flatMap(kind =>
+        Object.keys(localBrokerServices(kind))
+      ),
+      ...Object.keys(localObservabilityServices(true, true)),
+    ];
+    expect(optionalIds).toHaveLength(12);
+    optionalIds.forEach(id => {
+      expect(() => parseThirdPartyServiceCatalog(catalog.replace('redis:', `${id}:`))).toThrow(
+        /reserved/i
+      );
+    });
+  });
+
+  it.each([
+    ['port', undefined],
+    ['externalPort', undefined],
+    ['externalPort', ['5432']],
+  ])('reports a %s reference to a container with ports %j', (property, ports) => {
+    const services = parseThirdPartyServiceCatalog(`
+version: 1
+services:
+  - id: worker
+    name: Worker
+    description: Worker
+    compose:
+      worker:
+        image: example/worker:1.0.0
+    configuration:
+      - key: databaseUrl
+        label: Database URL
+        type: text
+        default: "db:{{ services.db.${property} }}"
+`);
+    const { errors } = resolveThirdPartyServiceReferences(
+      services,
+      { worker: {} },
+      { db: { image: 'postgres:18', ...(ports && { ports }) } }
+    );
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/'db'.*has no 'host:container' port entry/);
   });
 
   it('resolves service metadata and another service configuration value', () => {

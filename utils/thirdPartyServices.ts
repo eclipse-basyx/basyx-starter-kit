@@ -6,7 +6,7 @@ import type { ClientArchitecture } from '@/utils/clientArchitecture';
 import type { ComposeService } from '@/utils/optionalServices';
 import * as yaml from 'js-yaml';
 import { findComposePortConflicts } from '@/utils/composePorts';
-import { isSensitiveKey } from '@/utils/configPersistence';
+import { isSensitiveKey, stripSensitive } from '@/utils/configPersistence';
 
 export type ThirdPartyFieldType = 'text' | 'number' | 'password' | 'switch' | 'select';
 export type ThirdPartyValue = string | number | boolean | undefined;
@@ -53,6 +53,18 @@ const RESERVED_SERVICE_IDS = new Set([
   'influxdb',
   'telegraf',
   'datalink',
+  'keycloak',
+  'keycloak-certificate',
+  'mqtt',
+  'kafka',
+  'kafka-init',
+  'rabbitmq',
+  'otel-collector',
+  'prometheus',
+  'tempo',
+  'loki',
+  'alloy',
+  'grafana',
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -148,6 +160,28 @@ function parseField(value: unknown, serviceId: string): ThirdPartyServiceField {
   };
 }
 
+/** Share links are redacted by key name, so every place a password ends up in needs a matching name. */
+function assertPasswordsAreRedacted(service: ThirdPartyService): void {
+  const probe = 'redaction-probe';
+  service.configuration
+    .filter(field => field.type === 'password')
+    .forEach(field => {
+      // List entries are redacted by the text before the first '=', which a value may contain or not.
+      const exposed = ['=', 'x'].some(filler => {
+        const values = {
+          ...Object.fromEntries(service.configuration.map(({ key }) => [key, filler])),
+          [field.key]: filler + probe,
+        };
+        const compose = buildThirdPartyServiceCompose(service, values);
+        return JSON.stringify(stripSensitive({ values, compose })).includes(probe);
+      });
+      if (exposed)
+        throw new Error(
+          `Password field '${field.key}' for ${service.id} would be exposed in share links. Its key and every environment variable or setting that uses it need a sensitive name, for example one containing 'password', 'secret' or 'token'.`
+        );
+    });
+}
+
 export function parseThirdPartyServiceCatalog(source: string): ThirdPartyService[] {
   const parsed = yaml.load(source);
   if (!isRecord(parsed) || parsed.version !== 1 || !Array.isArray(parsed.services)) {
@@ -205,7 +239,7 @@ export function parseThirdPartyServiceCatalog(source: string): ThirdPartyService
         );
       field.service = target;
     });
-    return {
+    const entry: ThirdPartyService = {
       id,
       name: asString(value.name, `Service name for ${id}`),
       description: asString(value.description, `Service description for ${id}`),
@@ -222,6 +256,8 @@ export function parseThirdPartyServiceCatalog(source: string): ThirdPartyService
         : undefined,
       configuration,
     };
+    assertPasswordsAreRedacted(entry);
+    return entry;
   });
 }
 
@@ -585,9 +621,14 @@ export function resolveThirdPartyServiceReferences(
       case 'host':
         return composeId;
       case 'port':
-        return readPort(target, -1);
-      case 'externalPort':
-        return readPort(target, -2);
+      case 'externalPort': {
+        const port = readPort(target, parts[2] === 'port' ? -1 : -2);
+        if (!port)
+          errors.add(
+            `Service '${targetId}' referenced by '${source}' has no 'host:container' port entry for '{{ ${reference} }}'.`
+          );
+        return port;
+      }
       case 'containerName':
         return readString(target.container_name) || composeId;
       case 'image':
