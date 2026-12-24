@@ -84,7 +84,7 @@ SPDX-License-Identifier: MIT
               activator="parent"
               :open-delay="600"
               :location="link.location"
-              :aria-label="t('home.tooltip', link.title)"
+              :content-props="{ 'aria-label': t('home.tooltip', link.title) }"
             >
               <div class="font-weight-bold">{{ link.title }}</div>
               <div>{{ link.subtitle }}</div>
