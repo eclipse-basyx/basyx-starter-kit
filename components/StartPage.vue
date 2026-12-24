@@ -56,7 +56,7 @@ SPDX-License-Identifier: MIT
 
         <v-col cols="12" class="resource-links">
           <v-card
-            v-for="link in links"
+            v-for="(link, index) in links"
             :key="link.link"
             class="py-2 d-flex align-center"
             color="surface-variant"
@@ -84,7 +84,10 @@ SPDX-License-Identifier: MIT
               activator="parent"
               :open-delay="600"
               :location="link.location"
-              :content-props="{ 'aria-label': t('home.tooltip', link.title) }"
+              :content-props="{
+                id: `${tooltipId}-${index}`,
+                'aria-label': t('home.tooltip', link.title),
+              }"
             >
               <div class="font-weight-bold">{{ link.title }}</div>
               <div>{{ link.subtitle }}</div>
@@ -101,13 +104,14 @@ SPDX-License-Identifier: MIT
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { useTheme } from 'vuetify';
 import { usePagePath, useTranslations } from '@/i18n/language';
 import { introduction } from '@/i18n/routes';
 import { useAppStore } from '@/stores/app';
 
 const t = useTranslations();
+const tooltipId = useId();
 
 defineOptions({
   name: 'Startpage',

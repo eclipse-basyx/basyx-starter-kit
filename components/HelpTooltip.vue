@@ -5,7 +5,12 @@ SPDX-License-Identifier: MIT
 -->
 
 <template>
-  <v-tooltip :text="text" :content-props="{ 'aria-label': text }" location="top" max-width="320">
+  <v-tooltip
+    :text="text"
+    :content-props="{ id: tooltipId, 'aria-label': text }"
+    location="top"
+    max-width="320"
+  >
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
@@ -24,8 +29,10 @@ SPDX-License-Identifier: MIT
 </template>
 
 <script setup lang="ts">
+import { useId } from 'vue';
 import { useTranslations } from '@/i18n/language';
 
 defineProps<{ text: string }>();
 const t = useTranslations();
+const tooltipId = useId();
 </script>
